@@ -2,11 +2,53 @@
 .mp-head {
   margin-bottom: 12px;
 }
+.mp-title,
+.mp-plus,
+.mp-seg,
+.mp-toprow {
+  display: none;
+}
 .mp-head .page-sub {
   display: none;
 }
+/* 그룹 필터: 작고 촘촘한 한 줄 칩 (넘치면 옆으로 밀어서 보기, 스크롤바 숨김, 오른쪽 끝은 살짝 흐리게) */
 .mp-chips {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  gap: 6px;
+  padding-bottom: 0;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.mp-chips::-webkit-scrollbar {
+  display: none;
+}
+.mp-chips button {
+  scroll-snap-align: start;
+  gap: 5px;
+  padding: 4px 10px;
+  border-width: 1.5px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mp-chips button .gdot {
+  width: 8px;
+  height: 8px;
+}
+.mp-chips button b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(70, 48, 43, 0.14);
+  font-size: 10px;
+  font-weight: 800;
+}
+.mp-chips button.on b {
+  background: rgba(255, 246, 235, 0.25);
 }
 .mp-cols {
   display: grid;
@@ -39,7 +81,7 @@
 }
 .mp-card {
   display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) auto;
+  grid-template-columns: 78px minmax(0, 1fr) auto auto;
   min-height: 88px;
   overflow: hidden;
   border: 1.5px solid #46302b;
@@ -100,15 +142,30 @@
   overflow-wrap: anywhere;
 }
 .mp-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   color: #68554d;
   font-size: 11px;
   overflow-wrap: anywhere;
+}
+.mp-meta svg {
+  flex: none;
 }
 .mp-side {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-right: 12px;
+  font-weight: 800;
+}
+.mp-chev {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  border-left: 1px dashed #876d61;
+  font-size: 22px;
   font-weight: 800;
 }
 .mp-dday {
@@ -132,14 +189,14 @@
   }
 }
 /* 큰 화면: 패널 안에서 카드 4개씩 한 화면에 */
-@media (min-width: 1181px) and (min-height: 740px) {
+@media (min-width: 1181px) {
   .mp-head .page-title {
     font-size: 28px;
     margin: 0;
   }
   .mp-cols {
-    height: calc(100vh - 285px);
-    min-height: 520px;
+    flex: 1;
+    min-height: 0;
     align-items: stretch;
   }
   .mp-cols .panel {
@@ -152,4 +209,174 @@
     min-height: 0;
     overflow-y: auto;
   }
+}
+
+/* ===== 모바일 (650px 이하): 목업 디자인 ===== */
+@media (max-width: 650px) {
+  .mp-head {
+    display: none;
+  }
+  .mp-toprow {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mp-plus {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    border-radius: 7px;
+    border: 2px solid #46302b;
+    background: #46302b;
+    color: #fff6eb;
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+  }
+  /* 모바일에서는 팀 선택을 위쪽 갈색 바의 그룹 메뉴로 하므로 칩 줄은 숨긴다 */
+  .mp-chips {
+    display: none;
+  }
+
+  .mp-seg {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    border: 2px solid #46302b;
+    border-radius: 7px;
+    background: #f5ebdd;
+  }
+  .mp-seg button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 8px;
+    border: 0;
+    background: transparent;
+    color: #46302b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mp-seg button.on {
+    background: #46302b;
+    color: #f5ebdd;
+  }
+  .mp-seg button b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #abc9c8;
+    color: #46302b;
+    font-size: 11px;
+  }
+
+  /* 패널이 아래 탭바 바로 위까지 채워지고, 약속이 많아지면 페이지가 아래로 늘어나 스크롤된다 */
+  .mp-cols {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .mp-cols > .panel {
+    width: 100%;
+    min-height: calc(100dvh - 232px);
+  }
+  .mp-off {
+    display: none;
+  }
+  .mp-more {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px 0;
+    border: 1.5px dashed #46302b;
+    border-radius: 7px;
+    background: #fffaf2;
+    color: #46302b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mp-more:active {
+    background: #fff3e4;
+  }
+  .mp-count {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .mp-cols .panel-head {
+    padding: 8px 14px;
+    min-height: 0;
+  }
+  .mp-cols .panel-kicker {
+    font-size: 9px;
+  }
+  .mp-cols .panel-head h2 {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  .mp-cols .panel-body {
+    padding: 9px;
+  }
+  .mp-body {
+    gap: 8px;
+  }
+
+  .mp-card {
+    grid-template-columns: 58px minmax(0, 1fr) auto auto;
+    min-height: 72px;
+    border-radius: 6px;
+  }
+  .mp-date small {
+    font-size: 9px;
+  }
+  .mp-date strong {
+    font-size: 24px;
+  }
+  .mp-info {
+    gap: 3px;
+    padding: 6px 9px;
+  }
+  .mp-tag {
+    padding: 2px 6px;
+    font-size: 9px;
+    gap: 4px;
+  }
+  .mp-tag .gdot {
+    width: 7px;
+    height: 7px;
+  }
+  .mp-name {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .mp-meta {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .mp-side {
+    padding-right: 7px;
+  }
+  .mp-dday {
+    font-size: 9px;
+    padding: 5px 6px;
+  }
+  .mp-chev {
+    width: 24px;
+    font-size: 20px;
+  }
+}
+.mp-side:empty {
+  display: none;
 }

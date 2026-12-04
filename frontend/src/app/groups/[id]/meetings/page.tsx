@@ -6,7 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import AppShell from "@/components/AppShell";
 import Pager, { PAGE_SIZE, pageCount } from "@/components/Pager";
 import Avatar from "@/components/Avatar";
-import DateTimePicker from "@/components/chat/DateTimePicker";
+import AvailabilityDatePicker from "@/features/calendar/AvailabilityDatePicker";
 import AvailabilityCalendar from "@/features/calendar/AvailabilityCalendar";
 import calendarCss from "@/features/calendar/calendar.module.css";
 import AvailabilityMini from "@/features/calendar/AvailabilityMini";
@@ -34,6 +34,25 @@ type Meeting = {
 };
 
 // 날짜 표시
+function dateOnly(value: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat("ko-KR", {
+    month: "long",
+    day: "numeric",
+    weekday: "short",
+  }).format(d);
+}
+
+function timeOnly(value: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat("ko-KR", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(d);
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
 
@@ -186,7 +205,10 @@ function MeetingEditor({
           {when ? formatDate(new Date(when).toISOString()) : "날짜·시간 정하기"}
         </button>
         {pickOpen && (
-          <DateTimePicker
+          <AvailabilityDatePicker
+            groupId={groupId}
+            members={members}
+            nameOf={(m) => pickName(m, nameMode)}
             value={when}
             onChange={setWhen}
             onClose={() => setPickOpen(false)}
@@ -444,198 +466,221 @@ function MeetingCreateForm({
   }
 
   return (
-    <div className="stack" style={{ gap: 16 }}>
-      <h3 className="card-title">새 약속 만들기</h3>
-      <p className="muted">
-        투표 없이 바로 확정돼요. 만들면 그룹 멤버 모두에게 보여요.
-      </p>
-
-      <div>
-        <p className="muted" style={{ marginBottom: 6 }}>
-          약속 이름
-        </p>
-        <input
-          className="input ime-ko"
-          lang="ko"
-          value={title}
-          maxLength={100}
-          placeholder="예: 팀플 회의, 저녁 모임"
-          aria-label="약속 이름"
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <p className="muted" style={{ marginBottom: 6 }}>
-          날짜·시간
-        </p>
+    <div className={board.mcForm}>
+      <div className={board.mcHead}>
+        <div>
+          <small className={board.mcKicker}>NEW PLAN</small>
+          <h3 className="card-title">새 약속 만들기</h3>
+        </div>
         <button
           type="button"
-          className="btn secondary"
+          className={board.mcClose}
+          aria-label="닫기"
           disabled={busy}
-          onClick={() => setPickOpen(true)}
+          onClick={onCancel}
         >
-          <CalIcon />{" "}
-          {when ? formatDate(new Date(when).toISOString()) : "날짜·시간 정하기"}
+          ✕
         </button>
-        {pickOpen && (
-          <DateTimePicker
-            value={when}
-            onChange={setWhen}
-            onClose={() => setPickOpen(false)}
-          />
-        )}
       </div>
-
-      <div>
-        <p className="muted" style={{ marginBottom: 6 }}>
-          장소
+      <div className={board.mcBody}>
+        <p className={`muted ${board.mcHint}`}>
+          투표 없이 바로 확정돼요. 만들면 그룹 멤버 모두에게 보여요.
         </p>
-        <div className="row" style={{ gap: 8 }}>
+
+        <div>
+          <p className={`muted ${board.mcLabel}`}>약속 이름</p>
           <input
             className="input ime-ko"
             lang="ko"
-            value={placeText}
-            maxLength={200}
-            placeholder="장소 이름을 적고 검색해 보세요 (적기만 해도 돼요)"
-            aria-label="장소"
-            onChange={(e) => {
-              setPlaceText(e.target.value);
-              if (picked && picked.name !== e.target.value.trim())
-                setPicked(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
+            value={title}
+            maxLength={100}
+            placeholder="예: 팀플 회의, 저녁 모임"
+            aria-label="약속 이름"
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <p className={`muted ${board.mcLabel}`}>날짜·시간</p>
+          <div className={board.mcDt}>
+            <button
+              type="button"
+              className={board.mcCell}
+              disabled={busy}
+              onClick={() => setPickOpen(true)}
+            >
+              <span>{when ? dateOnly(when) : "날짜 정하기"}</span>
+              <CalIcon />
+            </button>
+            <button
+              type="button"
+              className={board.mcCell}
+              disabled={busy}
+              onClick={() => setPickOpen(true)}
+            >
+              <span>{when ? timeOnly(when) : "시간 정하기"}</span>
+              <span aria-hidden="true">🕖</span>
+            </button>
+          </div>
+          {pickOpen && (
+            <AvailabilityDatePicker
+              groupId={groupId}
+              members={members}
+              nameOf={(m) => pickName(m, nameMode)}
+              value={when}
+              onChange={setWhen}
+              onClose={() => setPickOpen(false)}
+            />
+          )}
+        </div>
+
+        <div>
+          <p className={`muted ${board.mcLabel}`}>장소</p>
+          <div className="row" style={{ gap: 8 }}>
+            <input
+              className="input ime-ko"
+              lang="ko"
+              value={placeText}
+              maxLength={200}
+              placeholder="장소 이름 (적기만 해도 돼요)"
+              aria-label="장소"
+              onChange={(e) => {
+                setPlaceText(e.target.value);
+                if (picked && picked.name !== e.target.value.trim())
+                  setPicked(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  setSearching(true);
+                  search.setKeyword(placeText);
+                  void search.run(placeText);
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn secondary sm"
+              style={{ flexShrink: 0, whiteSpace: "nowrap" }}
+              disabled={!search.ready || search.loading}
+              onClick={() => {
                 setSearching(true);
                 search.setKeyword(placeText);
                 void search.run(placeText);
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="btn secondary sm"
-            style={{ flexShrink: 0, whiteSpace: "nowrap" }}
-            disabled={!search.ready || search.loading}
-            onClick={() => {
-              setSearching(true);
-              search.setKeyword(placeText);
-              void search.run(placeText);
-            }}
-          >
-            {search.loading ? "…" : "검색"}
-          </button>
-        </div>
-        {picked && (
-          <p className="muted" style={{ marginTop: 6 }}>
-            <Ico n="pin" /> {picked.address}
-          </p>
-        )}
-        {searching && (
-          <div style={{ marginTop: 8 }}>
-            {search.error && <p className="error">{search.error}</p>}
-            {!search.error && search.message && (
-              <p className="muted">{search.message}</p>
-            )}
-            {search.results.length > 0 && (
-              <ul
-                aria-label="장소 검색 결과"
-                style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: 0,
-                  display: "grid",
-                  gap: 6,
-                  maxHeight: 240,
-                  overflowY: "auto",
-                }}
-              >
-                {search.results.map((r) => (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      style={{
-                        width: "100%",
-                        textAlign: "left",
-                        display: "grid",
-                        gap: 2,
-                      }}
-                      onClick={() => {
-                        setPicked({
-                          id: r.id,
-                          name: r.name,
-                          address: r.address,
-                          lat: r.lat,
-                          lng: r.lng,
-                        });
-                        setPlaceText(r.name);
-                        setSearching(false);
-                        search.clear();
-                      }}
-                    >
-                      <strong>{r.name}</strong>
-                      <span className="muted">{r.address}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+              }}
+            >
+              {search.loading ? "…" : "검색"}
+            </button>
           </div>
+          {picked && (
+            <p className="muted" style={{ marginTop: 6 }}>
+              <Ico n="pin" /> {picked.address}
+            </p>
+          )}
+          {searching && (
+            <div style={{ marginTop: 8 }}>
+              {search.error && <p className="error">{search.error}</p>}
+              {!search.error && search.message && (
+                <p className="muted">{search.message}</p>
+              )}
+              {search.results.length > 0 && (
+                <ul
+                  aria-label="장소 검색 결과"
+                  style={{
+                    listStyle: "none",
+                    padding: 0,
+                    margin: 0,
+                    display: "grid",
+                    gap: 6,
+                    maxHeight: 240,
+                    overflowY: "auto",
+                  }}
+                >
+                  {search.results.map((r) => (
+                    <li key={r.id}>
+                      <button
+                        type="button"
+                        className="btn secondary"
+                        style={{
+                          width: "100%",
+                          textAlign: "left",
+                          display: "grid",
+                          gap: 2,
+                        }}
+                        onClick={() => {
+                          setPicked({
+                            id: r.id,
+                            name: r.name,
+                            address: r.address,
+                            lat: r.lat,
+                            lng: r.lng,
+                          });
+                          setPlaceText(r.name);
+                          setSearching(false);
+                          search.clear();
+                        }}
+                      >
+                        <strong>{r.name}</strong>
+                        <span className="muted">{r.address}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="row-between" style={{ marginBottom: 8 }}>
+            <p className={`muted ${board.mcMemberLabel}`}>
+              함께하는 멤버 (선택) {selected.length}/{members.length}명
+            </p>
+            <button
+              type="button"
+              className="btn secondary sm"
+              disabled={busy}
+              onClick={() =>
+                setSelected(allSelected ? [] : members.map((m) => m.user_id))
+              }
+            >
+              {allSelected ? "전체 해제" : "전체 선택"}
+            </button>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {members.map((m) => {
+              const on = selected.includes(m.user_id);
+              const name = pickName(m, nameMode);
+              return (
+                <button
+                  key={m.user_id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={busy}
+                  className={`${board.mcChip} ${on ? board.mcChipOn : ""}`}
+                  onClick={() => toggle(m.user_id)}
+                >
+                  <Avatar
+                    userId={m.user_id}
+                    name={name}
+                    image={m.profile_image}
+                    size="sm"
+                  />
+                  {on ? "✓ " : ""}
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
         )}
       </div>
-
-      <div>
-        <div className="row-between" style={{ marginBottom: 8 }}>
-          <p className="muted">
-            함께하는 멤버 (선택) {selected.length}/{members.length}명
-          </p>
-          <button
-            type="button"
-            className="btn secondary sm"
-            disabled={busy}
-            onClick={() =>
-              setSelected(allSelected ? [] : members.map((m) => m.user_id))
-            }
-          >
-            {allSelected ? "전체 해제" : "전체 선택"}
-          </button>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {members.map((m) => {
-            const on = selected.includes(m.user_id);
-            const name = pickName(m, nameMode);
-            return (
-              <button
-                key={m.user_id}
-                type="button"
-                aria-pressed={on}
-                disabled={busy}
-                style={memberChip(on)}
-                onClick={() => toggle(m.user_id)}
-              >
-                <Avatar
-                  userId={m.user_id}
-                  name={name}
-                  image={m.profile_image}
-                  size="sm"
-                />
-                {on ? "✓ " : ""}
-                {name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
+      <div className={board.mcFoot}>
         <button
           type="button"
           className="btn secondary"
@@ -808,12 +853,6 @@ export default function GroupMeetingsPage() {
     <AppShell active="meetings" dashboard>
       <div className={board.page}>
         <header className={board.hero}>
-          <div>
-            <p className={board.heroEyebrow}>OUR PLANS</p>
-            <p className={board.heroSub}>
-              다가오는 약속과 함께 가능한 날을 한눈에 확인해요.
-            </p>
-          </div>
           <button
             type="button"
             className={board.createButton}

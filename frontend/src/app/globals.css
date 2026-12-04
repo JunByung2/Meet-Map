@@ -25,8 +25,8 @@
   --radius-sm: 4px;
   --radius-pill: 100px;
 
-  --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-display: var(--font-dohyeon), 'Do Hyeon', var(--font);
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-dohyeon), "Do Hyeon", var(--font);
 }
 
 * {
@@ -696,7 +696,7 @@ p {
   .app-shell select {
     font-size: 16px;
   }
-  .app-shell[data-layout='chat'] {
+  .app-shell[data-layout="chat"] {
     position: fixed;
     inset: auto 0;
     top: var(--chat-viewport-top, 0px);
@@ -712,20 +712,20 @@ p {
     );
     background-size: 8px 8px;
   }
-  .app-shell[data-layout='chat'] > .shell-header {
+  .app-shell[data-layout="chat"] > .shell-header {
     flex: none;
     position: static;
     padding-left: 12px;
     padding-right: 12px;
   }
-  .app-shell[data-layout='chat'] > .shell-body {
+  .app-shell[data-layout="chat"] > .shell-body {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
   }
-  .app-shell[data-layout='chat'] .content {
+  .app-shell[data-layout="chat"] .content {
     order: 0;
     flex: 1;
     display: flex;
@@ -738,15 +738,15 @@ p {
     padding: 8px 10px;
     overflow: hidden;
   }
-  .app-shell[data-layout='chat'] .sidebar {
+  .app-shell[data-layout="chat"] .sidebar {
     order: 1;
     flex: none;
     position: static;
     width: 100%;
     min-width: 0;
   }
-  .app-shell[data-layout='chat'][data-keyboard='open'] > .shell-header,
-  .app-shell[data-layout='chat'][data-keyboard='open'] .sidebar {
+  .app-shell[data-layout="chat"][data-keyboard="open"] > .shell-header,
+  .app-shell[data-layout="chat"][data-keyboard="open"] .sidebar {
     display: none;
   }
 }
@@ -1023,7 +1023,24 @@ h3,
   font-size: 14px;
   text-decoration: none;
 }
-.group-menu a:hover {
+.group-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.group-menu a:hover,
+.group-menu button:hover {
   background: var(--cream);
 }
 .group-menu .group-menu-all {
@@ -1192,7 +1209,7 @@ h3,
 
 /* 충분히 넓고 높은 PC에서만 화면 한 장으로 구성 */
 @media (min-width: 1181px) and (min-height: 740px) {
-  .app-shell[data-layout='dashboard'] {
+  .app-shell[data-layout="dashboard"] {
     height: 100dvh;
     min-height: 0;
     display: flex;
@@ -1200,13 +1217,13 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout='dashboard'] > .shell-header {
+  .app-shell[data-layout="dashboard"] > .shell-header {
     position: relative;
     flex: 0 0 72px;
     height: 72px;
   }
 
-  .app-shell[data-layout='dashboard'] > .shell-body {
+  .app-shell[data-layout="dashboard"] > .shell-body {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -1214,16 +1231,16 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout='dashboard'] .sidebar {
+  .app-shell[data-layout="dashboard"] .sidebar {
     position: relative;
     flex: 0 0 auto;
   }
 
-  .app-shell[data-layout='dashboard'] .sidebar .nav {
+  .app-shell[data-layout="dashboard"] .sidebar .nav {
     flex-wrap: nowrap;
   }
 
-  .app-shell[data-layout='dashboard'] .content {
+  .app-shell[data-layout="dashboard"] .content {
     flex: 1;
     min-height: 0;
     min-width: 0;
@@ -1238,17 +1255,17 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout='dashboard'] .content > .error {
+  .app-shell[data-layout="dashboard"] .content > .error {
     flex: none;
     max-height: 70px;
     overflow-y: auto;
   }
 
-  .app-shell[data-layout='dashboard'] .home-manage {
+  .app-shell[data-layout="dashboard"] .home-manage {
     flex: none;
   }
 
-  .app-shell[data-layout='dashboard'] .home-manage-body {
+  .app-shell[data-layout="dashboard"] .home-manage-body {
     position: absolute;
     bottom: calc(100% + 8px);
     left: 0;
@@ -1264,29 +1281,29 @@ h3,
 }
 /* GROUP CHAT: 데스크톱은 화면 한 장, 대화/우측 패널에서만 스크롤 */
 @media (min-width: 1051px) {
-  .app-shell[data-layout='chat'] {
+  .app-shell[data-layout="chat"] {
     height: 100dvh;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .app-shell[data-layout='chat'] > .shell-header {
+  .app-shell[data-layout="chat"] > .shell-header {
     position: relative;
     flex: 0 0 72px;
     height: 72px;
   }
-  .app-shell[data-layout='chat'] > .shell-body {
+  .app-shell[data-layout="chat"] > .shell-body {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .app-shell[data-layout='chat'] .sidebar {
+  .app-shell[data-layout="chat"] .sidebar {
     flex: 0 0 auto;
   }
-  .app-shell[data-layout='chat'] .content {
+  .app-shell[data-layout="chat"] .content {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -1399,4 +1416,30 @@ h3,
 .center-card .btn,
 .center-brand .brand {
   font-synthesis: none;
+}
+
+/* 모바일: 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 (가운데 로고 숨김) */
+@media (max-width: 650px) {
+  .shell-header .brand {
+    display: none;
+  }
+  .shell-header .header-right {
+    grid-column: 3;
+  }
+  /* 약속 목록처럼 팀을 고르는 화면: 왼쪽 그룹 버튼에 선택한 팀 이름과 ⌄ 를 같이 보여준다 */
+  .group-switch-wrap.is-filter .group-switch {
+    min-height: 36px;
+    padding: 3px 9px 3px 4px;
+    border: 1px solid rgba(245, 235, 221, 0.45);
+    border-radius: 999px;
+    gap: 6px;
+  }
+  .group-switch-wrap.is-filter .group-switch .group-name {
+    display: block;
+    max-width: 120px;
+    font-size: 13px;
+  }
+  .group-switch-wrap.is-filter .group-switch > svg {
+    display: block;
+  }
 }

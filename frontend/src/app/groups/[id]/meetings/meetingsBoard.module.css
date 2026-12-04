@@ -382,3 +382,186 @@
     margin-inline: auto;
   }
 }
+
+/* ===== 약속 만들기 폼 ===== */
+.mcForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mcHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mcKicker,
+.mcClose {
+  display: none;
+}
+.mcBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mcHint {
+  margin: 0;
+}
+.mcMemberLabel {
+  margin: 0;
+}
+.mcLabel {
+  margin: 0 0 6px;
+}
+.mcDt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  max-width: 440px;
+}
+.mcCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid #46302b;
+  border-radius: 7px;
+  background: #fffaf2;
+  color: #46302b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px 3px 4px;
+  border: 1.5px solid #46302b;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #46302b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcChipOn {
+  background: #46302b;
+  color: #f5ebdd;
+}
+.mcFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 650px) {
+  /* 모바일: 위쪽 바와 아래 탭바 사이를 꽉 채우는 폼 (입력칸만 스크롤, 버튼은 아래 고정) */
+  .formCard {
+    position: fixed;
+    z-index: 40;
+    top: 72px;
+    bottom: 80px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 2.5px solid #46302b;
+    border-radius: 10px;
+    background: #f5ebdd;
+  }
+  .mcForm {
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+  }
+  .mcHead {
+    flex: none;
+    padding: 10px 14px;
+    background: #46302b;
+    color: #f5ebdd;
+  }
+  .mcKicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+  }
+  .mcHead :global(.card-title) {
+    margin: 0;
+    color: #f5ebdd;
+    font-size: 19px;
+  }
+  .mcClose {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f5ebdd;
+    color: #46302b;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mcBody {
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .mcHint {
+    padding: 6px 9px;
+    border: 1.5px dashed #876d61;
+    border-radius: 6px;
+    background: #fffaf2;
+    font-size: 11px;
+  }
+  .mcLabel {
+    margin-bottom: 5px;
+    color: #46302b;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mcMemberLabel {
+    margin: 0;
+    color: #46302b;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mcDt {
+    max-width: none;
+  }
+  .mcBody :global(.input) {
+    min-height: 42px;
+    border: 1.5px solid #46302b;
+    border-radius: 7px;
+    background: #fffaf2;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mcFoot {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 2px solid #46302b;
+    background: #f5ebdd;
+  }
+  .mcFoot :global(.btn) {
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+}

@@ -1299,3 +1299,9 @@ h3,
 .center-brand .brand {
   font-synthesis: none;
 }
+
+@media (max-width: 650px) {
+  .map-hide-mobile {
+    display: none;
+  }
+}

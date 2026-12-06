@@ -294,10 +294,7 @@ function Detail({
   return (
     <>
       <p style={{ marginBottom: 16 }}>
-        <Link href={back} className="link-arrow ph-back-pc">
-          {fromAll ? "← 전체 추억으로 돌아가기" : "← 그룹 사진으로 돌아가기"}
-        </Link>
-        <Link href={fromAll ? "/memories" : `/groups/${groupId}/memories`} className="link-arrow ph-back-m">
+        <Link href={fromAll ? "/memories" : `/groups/${groupId}/memories`} className="link-arrow">
           ← 추억으로 돌아가기
         </Link>
       </p>

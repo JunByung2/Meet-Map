@@ -584,13 +584,16 @@
     box-sizing: border-box;
     margin-bottom: 16px;
   }
-  .mm-search {
-    flex: none;
+  /* components/maps.css 의 같은 이름 규칙(flex:1, 높이 48px)이 나중에 불러와져도 지지 않도록 !important */
+  .mm-filter .mm-search {
+    flex: none !important;
     width: 100%;
     min-width: 0;
     max-width: none;
-    height: 56px;
+    height: 56px !important;
+    min-height: 56px;
     box-sizing: border-box;
+    font-size: 17px !important;
   }
   .mm-chips {
     display: flex;

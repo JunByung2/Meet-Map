@@ -33,7 +33,7 @@ export default function MemoryTabs({
       </Link>
       <div className="mt-head">
         <div>
-          <p className="eyebrow">함께 남긴 순간</p>
+          {current !== "map" && <p className="eyebrow">함께 남긴 순간</p>}
           <h1 className="page-title page-title-sm">{TITLES[current]}</h1>
           {sub && <p className="page-sub">{sub}</p>}
         </div>

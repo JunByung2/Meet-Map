@@ -130,7 +130,6 @@ function MapContext({
             <MemoryTabs
               groupId={group.id}
               current="map"
-              sub="그룹 친구들과 함께 남긴 장소를 돌아보세요."
             />
           ) : (
             <>

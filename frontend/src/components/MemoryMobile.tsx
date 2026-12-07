@@ -1,17 +1,48 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { MemoryMapPreview } from "@/features/memory/MemoryMap";
 import { api, ApiError } from "@/lib/api";
 import { groupLabel, type PhotoGroup } from "@/lib/photos";
 import { formatMeetDate, type MeetingRecord } from "@/lib/records";
-import { PAGE_SIZE as RECORD_PAGE_SIZE, pageCount as recordPageCount } from "@/components/Pager";
+import { PAGE_SIZE as RECORD_PAGE_SIZE } from "@/components/Pager";
 import "@/components/records.css";
 
 type Tab = "photos" | "records" | "map";
 
-const PAGE_SIZE = 6; // 한 페이지에 6장 (2열 x 3줄)
+const TAB_KEYS: Tab[] = ["photos", "records", "map"];
+const tabStoreKey = (groupId: string) => `mm-memory-tab:${groupId}`;
+
+/** 새로고침해도 보던 탭이 유지되도록: 주소(?tab=) 먼저, 없으면 마지막으로 본 탭 */
+function readSavedTab(groupId: string): Tab | null {
+  try {
+    const q = new URLSearchParams(window.location.search).get("tab");
+    if (q && (TAB_KEYS as string[]).includes(q)) return q as Tab;
+    const saved = window.sessionStorage.getItem(tabStoreKey(groupId));
+    if (saved && (TAB_KEYS as string[]).includes(saved)) return saved as Tab;
+  } catch {
+    /* 저장소를 못 쓰면 기본 탭 */
+  }
+  return null;
+}
+
+// 한 페이지에 보여 줄 개수: 모바일 사진 6장(2열 x 3줄) · PC 사진 12장(4열 x 3줄), 기록은 모바일 6개 · PC 8개(2열 x 4줄)
+const PHOTO_PAGE = { mobile: 6, wide: 12 };
+const RECORD_PAGE = { mobile: RECORD_PAGE_SIZE, wide: 8 };
+
+/** 화면 폭이 651px 이상(PC·태블릿)인지. 서버 렌더링 때는 모바일로 가정한다 */
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(min-width: 651px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(min-width: 651px)").matches,
+    () => false,
+  );
+}
 
 const pad = (n: number) => String(n);
 /** 2025.10.9 (시안처럼 0 을 붙이지 않는다) */
@@ -76,8 +107,10 @@ function Cards({ cards, empty }: { cards: Card[]; empty: string }) {
             )}
             {c.count > 1 && <b className="mhm-count">{c.count}</b>}
           </span>
-          <strong>{c.title}</strong>
-          <small>{c.meta}</small>
+          <span className="mhm-info">
+            <strong>{c.title}</strong>
+            <small>{c.meta}</small>
+          </span>
         </Link>
       ))}
     </div>
@@ -105,8 +138,8 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
 }
 
 /**
- * 모바일(650px 이하) 전용 추억 화면 (피그마 시안): ARCHIVE 머리말 · 폴더 모양 탭(사진 / 기록 / 추억 지도) · 2열 카드 · 페이지 번호.
- * PC·태블릿에서는 CSS 로 통째로 숨겨지고, 기존 화면이 그대로 보인다.
+ * 추억 화면 (피그마 시안, PC·모바일 공통): 폴더 모양 탭(사진 / 기록 / 추억 지도) · 카드 · 페이지 번호.
+ * 모바일은 2열, PC 는 4열 카드로 CSS 가 배치를 바꾼다.
  */
 export default function MemoryMobile({
   groupId,
@@ -123,7 +156,25 @@ export default function MemoryMobile({
   error: string;
   onRecordRemoved: (id: number) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("photos");
+  const [tab, setTabState] = useState<Tab>("photos");
+
+  useEffect(() => {
+    const saved = readSavedTab(groupId);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setTabState(saved);
+  }, [groupId]);
+
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    try {
+      window.sessionStorage.setItem(tabStoreKey(groupId), next);
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", next);
+      window.history.replaceState(window.history.state, "", url.toString());
+    } catch {
+      /* 무시 */
+    }
+  };
   const [photoPage, setPhotoPage] = useState(1);
   const [recPage, setRecPage] = useState(1);
   const [recError, setRecError] = useState("");
@@ -136,9 +187,12 @@ export default function MemoryMobile({
     meta: [shortDate(g.created_at), g.place?.name].filter(Boolean).join(" · "),
     count: g.photos.length,
   }));
-  const totalPages = Math.max(1, Math.ceil(photoCards.length / PAGE_SIZE));
+  const wide = useWide();
+  const photoSize = wide ? PHOTO_PAGE.wide : PHOTO_PAGE.mobile;
+  const recSize = wide ? RECORD_PAGE.wide : RECORD_PAGE.mobile;
+  const totalPages = Math.max(1, Math.ceil(photoCards.length / photoSize));
   const page = Math.min(photoPage, totalPages);
-  const shown = photoCards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const shown = photoCards.slice((page - 1) * photoSize, page * photoSize);
   const setPage = (p: number) => {
     setPhotoPage(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -146,9 +200,9 @@ export default function MemoryMobile({
 
   // 기록 탭은 PC 의 "지난 기록" 화면과 같은 목록(커버 사진 · 날짜 · 제목 · 장소 · 사진 수)을 보여 준다
   const recList = records ?? [];
-  const recPages = recordPageCount(recList.length);
+  const recPages = Math.max(1, Math.ceil(recList.length / recSize));
   const recPageNow = Math.min(recPage, recPages);
-  const recShown = recList.slice((recPageNow - 1) * RECORD_PAGE_SIZE, recPageNow * RECORD_PAGE_SIZE);
+  const recShown = recList.slice((recPageNow - 1) * recSize, recPageNow * recSize);
 
   async function removeRecord(r: MeetingRecord) {
     if (!window.confirm(`'${r.title}' 기록을 삭제할까요?\n모든 팀원에게서 지워져요. 약속과 사진은 그대로 남아요.`)) return;
@@ -163,10 +217,15 @@ export default function MemoryMobile({
 
   return (
     <div className="mhm">
-      <header className="mhm-head">
-        <div>
-          <p>ARCHIVE</p>
-          <h1>우리의 추억</h1>
+      <h1 className="mhm-sr">우리의 추억</h1>
+      <div className="mhm-bar">
+        <div className="mhm-tabs" role="tablist" aria-label="추억 보기">
+          {TABS.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : undefined} onClick={() => setTab(t.key)}>
+              {t.icon}
+              <span>{t.label}</span>
+            </button>
+          ))}
         </div>
         <div className="mhm-actions">
           {tab === "photos" && (
@@ -184,17 +243,9 @@ export default function MemoryMobile({
               <path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-1.5-2Z" />
               <circle cx="12" cy="13" r="3.5" />
             </svg>
+            <span className="mhm-camtxt">사진 올리기</span>
           </Link>
         </div>
-      </header>
-
-      <div className="mhm-tabs" role="tablist" aria-label="추억 보기">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : undefined} onClick={() => setTab(t.key)}>
-            {t.icon}
-            <span>{t.label}</span>
-          </button>
-        ))}
       </div>
 
       <div className="mhm-body">
@@ -205,7 +256,7 @@ export default function MemoryMobile({
               <strong>함께 다녀온 곳</strong>
               <Link href={`/groups/${groupId}/map?view=memory`}>크게 보기 →</Link>
             </div>
-            <MemoryMapPreview groupId={groupId} height="380px" />
+            <MemoryMapPreview groupId={groupId} withList={wide} height={wide ? "clamp(280px, calc(100vh - 330px), 760px)" : "380px"} />
           </section>
         ) : tab === "photos" && !photosReady ? (
           <div className="mhm-skel" aria-busy="true" />

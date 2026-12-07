@@ -29,6 +29,17 @@ const CLUSTER_PX = 76
 /** 두 장소가 이만큼(도) 이내로 붙어 있으면 더 확대해도 안 풀리니, 확대 대신 바로 선택해요 */
 const SAME_SPOT_DEG = 0.0004
 
+/** 남한 전체(제주 포함)가 한 화면에 꽉 차게 맞춘다 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function fitSouthKorea(map: any) {
+  const kakao = window.kakao
+  const bounds = new kakao.maps.LatLngBounds(
+    new kakao.maps.LatLng(33.0, 126.0),
+    new kakao.maps.LatLng(38.7, 129.8),
+  )
+  map.setBounds(bounds, 0, 0, 0, 0)
+}
+
 interface PhotoMapProps {
   pins: PhotoPin[]
   selectedPinId?: string
@@ -37,6 +48,16 @@ interface PhotoMapProps {
   height?: string
   /** 이 숫자가 바뀌면 모든 장소가 보이는 처음 화면으로 되돌려요 ("전체 지도로" 버튼용) */
   resetKey?: number
+  /** true 면 장소 위치와 상관없이 처음 화면을 남한 전체로 고정해요 (추억 화면 미리보기용) */
+  koreaOnly?: boolean
+  /** true 면 장소를 선택할 때 그 장소로 바짝 확대해요 (추억 화면 미리보기용) */
+  zoomOnSelect?: boolean
+  /** 확대/이동 기록 개수가 바뀔 때 알려줘요 (0 이면 "← 이전" 버튼을 숨기면 돼요) */
+  onHistoryChange?: (depth: number) => void
+  /** 이 숫자가 바뀔 때마다 지도를 한 단계 전 화면으로 되돌려요 ("← 이전" 버튼용) */
+  backKey?: number
+  /** 한 단계 되돌리면서 선택된 장소도 달라져야 할 때 (빈 문자열 = 선택 없음) */
+  onRestoreSelection?: (id: string) => void
 }
 
 export default function PhotoMap({
@@ -45,6 +66,11 @@ export default function PhotoMap({
   onPinClick,
   height = '540px',
   resetKey = 0,
+  koreaOnly = false,
+  zoomOnSelect = false,
+  onHistoryChange,
+  backKey = 0,
+  onRestoreSelection,
 }: PhotoMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,10 +85,35 @@ export default function PhotoMap({
   const renderRef = useRef<() => void>(() => {})
   const [mapReady, setMapReady] = useState(false)
   const [error, setError] = useState('')
+  // 확대하기 직전 화면을 쌓아 두고 "← 이전" 때 한 단계씩 꺼내요
+  const viewsRef = useRef<{ lat: number; lng: number; level: number; sel: string }[]>([])
+  const restoringRef = useRef(false)
+  const onHistoryRef = useRef(onHistoryChange)
+  const onRestoreRef = useRef(onRestoreSelection)
 
   useEffect(() => {
     onPinClickRef.current = onPinClick
-  }, [onPinClick])
+    onHistoryRef.current = onHistoryChange
+    onRestoreRef.current = onRestoreSelection
+  }, [onPinClick, onHistoryChange, onRestoreSelection])
+
+  /** 지금 화면(과 선택)을 기록에 저장 */
+  const pushView = () => {
+    const map = mapInstance.current
+    if (!map) return
+    const c = map.getCenter()
+    viewsRef.current.push({
+      lat: c.getLat(),
+      lng: c.getLng(),
+      level: map.getLevel(),
+      sel: selectedRef.current ?? '',
+    })
+    onHistoryRef.current?.(viewsRef.current.length)
+  }
+  const pushViewRef = useRef(pushView)
+  useEffect(() => {
+    pushViewRef.current = pushView
+  })
 
   // 1) 지도 만들기 + 확대/이동이 끝날 때마다 묶음 다시 계산
   useEffect(() => {
@@ -161,6 +212,7 @@ export default function PhotoMap({
       c.members.forEach((m) =>
         bounds.extend(new kakao.maps.LatLng(m.latitude, m.longitude)),
       )
+      pushViewRef.current()
       map.setBounds(bounds, 110, 110, 110, 110)
     }
   }, [])
@@ -177,7 +229,9 @@ export default function PhotoMap({
       .join('|')
     if (fitKey !== lastFitKey.current) {
       lastFitKey.current = fitKey
-      if (pins.length > 0) {
+      if (koreaOnly) {
+        fitSouthKorea(map)
+      } else if (pins.length > 0) {
         const bounds = new kakao.maps.LatLngBounds()
         pins.forEach((p) =>
           bounds.extend(new kakao.maps.LatLng(p.latitude, p.longitude)),
@@ -187,23 +241,48 @@ export default function PhotoMap({
       }
     }
     renderRef.current()
-  }, [pins, mapReady])
+  }, [pins, mapReady, koreaOnly])
 
   // 4) 선택이 바뀌면: 강조 표시 + 부드럽게 이동
   useEffect(() => {
+    const prevSel = selectedRef.current
     selectedRef.current = selectedPinId
     const map = mapInstance.current
     if (!mapReady || !map) return
     renderRef.current()
+    // "← 이전" 으로 되돌린 거라면 화면은 이미 맞춰져 있으니 다시 확대하지 않아요
+    if (restoringRef.current) {
+      restoringRef.current = false
+      return
+    }
     const target = pinsRef.current.find((p) => p.id === selectedPinId)
-    if (target)
-      map.panTo(new window.kakao.maps.LatLng(target.latitude, target.longitude))
-  }, [selectedPinId, mapReady])
+    if (!target) return
+    const at = new window.kakao.maps.LatLng(target.latitude, target.longitude)
+    if (zoomOnSelect) {
+      // 이미 같은 확대 단계에서 사진만 바꿔 누른 거면 기록에 남기지 않아요 (큰 단계 기준으로만 "이전")
+      if (map.getLevel() !== 3) {
+        selectedRef.current = prevSel
+        pushViewRef.current()
+        selectedRef.current = selectedPinId
+      }
+      map.setLevel(3)
+      map.setCenter(at)
+      renderRef.current()
+    } else {
+      map.panTo(at)
+    }
+  }, [selectedPinId, mapReady, zoomOnSelect])
 
   // 5) "전체 지도로" 요청: 모든 장소가 보이게 다시 맞춘다
   useEffect(() => {
     const map = mapInstance.current
     if (!resetKey || !mapReady || !map || pinsRef.current.length === 0) return
+    viewsRef.current = []
+    onHistoryRef.current?.(0)
+    if (koreaOnly) {
+      fitSouthKorea(map)
+      return
+    }
     const kakao = window.kakao
     const bounds = new kakao.maps.LatLngBounds()
     pinsRef.current.forEach((p) =>
@@ -211,7 +290,23 @@ export default function PhotoMap({
     )
     map.setBounds(bounds, 110, 90, 70, 90)
     if (pinsRef.current.length === 1) map.setLevel(4)
-  }, [resetKey, mapReady])
+  }, [resetKey, mapReady, koreaOnly])
+
+  // 6) "← 이전": 한 단계 전 화면(과 선택)으로
+  useEffect(() => {
+    const map = mapInstance.current
+    if (!backKey || !mapReady || !map) return
+    const v = viewsRef.current.pop()
+    if (!v) return
+    onHistoryRef.current?.(viewsRef.current.length)
+    map.setLevel(v.level)
+    map.setCenter(new window.kakao.maps.LatLng(v.lat, v.lng))
+    if (v.sel !== (selectedRef.current ?? '')) {
+      restoringRef.current = true
+      onRestoreRef.current?.(v.sel)
+    }
+    renderRef.current()
+  }, [backKey, mapReady])
 
   return (
     <div className="km-wrap">

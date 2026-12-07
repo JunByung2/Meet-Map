@@ -175,3 +175,187 @@
     font-size: 12px;
   }
 }
+
+.stage {
+  position: relative;
+  height: calc(100dvh - 170px);
+  min-height: 460px;
+  overflow: hidden;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.stageMap {
+  position: absolute;
+  inset: 0;
+}
+.stageMap > div,
+.stageMap > div > div {
+  height: 100%;
+}
+.stageMap > div > div {
+  border: 0;
+  border-radius: 0;
+}
+.sheet {
+  position: absolute;
+  z-index: 10;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 52%;
+  min-height: 280px;
+  padding: 13px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--brown);
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheetHead h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.sheetLink {
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--brown);
+  border-radius: 14px;
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.searchBox {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--brown);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--brown);
+  font: inherit;
+  font-size: 13px;
+}
+.cards {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: 84%;
+  align-content: start;
+  gap: 7px;
+  min-height: 0;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.card {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 58px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--brown);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.cardOn {
+  border: 2px solid var(--brown);
+  background: var(--teal);
+}
+.pinNo {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--brown);
+  color: var(--cream);
+  font-size: 10px;
+  font-weight: 700;
+  transform: rotate(-45deg);
+}
+.pinNo > span {
+  transform: rotate(45deg);
+}
+.cardText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cardText b {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardText small {
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card strong {
+  color: var(--teal-dark);
+  font-size: 11px;
+}
+.cardOn strong {
+  color: var(--brown);
+}
+.sheetEmpty {
+  flex: 1;
+  margin: 0;
+  padding: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--brown);
+  border-radius: 6px;
+  background: var(--brown);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cta:hover {
+  color: var(--cream);
+  text-decoration: none;
+}
+.ctaOff {
+  opacity: 0.5;
+}

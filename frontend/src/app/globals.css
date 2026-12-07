@@ -1418,6 +1418,12 @@ h3,
   font-synthesis: none;
 }
 
+<<<<<<< HEAD
+@media (max-width: 650px) {
+  .map-hide-mobile {
+    display: none;
+  }
+=======
 /* 모바일: 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 (가운데 로고 숨김) */
 @media (max-width: 650px) {
   .shell-header .brand {
@@ -1442,4 +1448,5 @@ h3,
   .group-switch-wrap.is-filter .group-switch > svg {
     display: block;
   }
+>>>>>>> team/main
 }

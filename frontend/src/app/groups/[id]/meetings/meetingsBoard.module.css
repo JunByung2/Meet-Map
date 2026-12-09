@@ -382,3 +382,271 @@
     margin-inline: auto;
   }
 }
+
+/* ===== 약속 만들기 폼 ===== */
+.mcForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mcHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mcKicker,
+.mcClose {
+  display: none;
+}
+.mcBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mcHint {
+  margin: 0;
+}
+.mcMemberLabel {
+  margin: 0;
+}
+.mcLabel {
+  margin: 0 0 6px;
+}
+.mcDt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  max-width: 440px;
+}
+.mcCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid #46302b;
+  border-radius: 7px;
+  background: #fffaf2;
+  color: #46302b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px 3px 4px;
+  border: 1.5px solid #46302b;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #46302b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcChipOn {
+  background: #46302b;
+  color: #f5ebdd;
+}
+.mcFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 650px) {
+  /* 모바일: 위쪽 바와 아래 탭바 사이를 꽉 채우는 폼 (입력칸만 스크롤, 버튼은 아래 고정) */
+  .formCard {
+    position: fixed;
+    z-index: 40;
+    top: 72px;
+    bottom: 80px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 2.5px solid #46302b;
+    border-radius: 10px;
+    background: #f5ebdd;
+  }
+  .mcForm {
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+  }
+  .mcHead {
+    flex: none;
+    padding: 10px 14px;
+    background: #46302b;
+    color: #f5ebdd;
+  }
+  .mcKicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+  }
+  .mcHead :global(.card-title) {
+    margin: 0;
+    color: #f5ebdd;
+    font-size: 19px;
+  }
+  .mcClose {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f5ebdd;
+    color: #46302b;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mcBody {
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .mcHint {
+    padding: 6px 9px;
+    border: 1.5px dashed #876d61;
+    border-radius: 6px;
+    background: #fffaf2;
+    font-size: 11px;
+  }
+  .mcLabel {
+    margin-bottom: 5px;
+    color: #46302b;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mcMemberLabel {
+    margin: 0;
+    color: #46302b;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mcDt {
+    max-width: none;
+  }
+  .mcBody :global(.input) {
+    min-height: 42px;
+    border: 1.5px solid #46302b;
+    border-radius: 7px;
+    background: #fffaf2;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mcFoot {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 2px solid #46302b;
+    background: #f5ebdd;
+  }
+  .mcFoot :global(.btn) {
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
+/* =============================================================
+   모바일 약속 페이지: 상단바/하단 탭바 사이의 한 화면에 약속과 달력을 배치.
+   약속이 0개라면 빈 카드가 전체 높이를 차지하지 않도록 축소하고,
+   약속이 많을 때는 카드 목록 내부에서만 스크롤한다.
+   데스크톱과 약속 생성 모달에는 영향을 주지 않는다.
+   ============================================================= */
+@media (max-width: 650px) {
+  .page {
+    height: calc(100dvh - 176px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    gap: 9px;
+    overflow: hidden;
+  }
+  .hero { flex: none; min-height: 0; }
+  .createButton {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .columns {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 36%) minmax(0, 1fr);
+    gap: 9px;
+  }
+  /* 비어 있는 UPCOMING 영역의 400px 최소 높이를 해제한다. */
+  .columns:has(.emptyCard) {
+    grid-template-rows: max-content minmax(0, 1fr);
+  }
+  .panel {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .panelHead {
+    min-height: 48px;
+    padding: 7px 12px;
+  }
+  .panelHead h2 { font-size: 17px; }
+  .panelEyebrow { font-size: 9px; letter-spacing: .11em; }
+  .count { width: 27px; height: 27px; font-size: 12px; }
+  .calendarOpen { padding: 6px 10px; font-size: 12px; }
+  .panelContent {
+    min-height: 0;
+    padding: 8px 10px;
+    overflow-y: auto;
+  }
+  .emptyCard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 10px;
+  }
+  .emptyCard p { margin: 0; font-size: 12px; }
+  .emptyCard :global(.btn) {
+    min-height: 30px;
+    height: 30px;
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .meetingList { gap: 7px; }
+  .meetingSummary { min-height: 80px; }
+  .calendarContent {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 7px 9px;
+  }
+  .calendarContent > * { min-height: 0; }
+}
+/* 작은 휴대폰은 가독성을 우선해 필요할 때 페이지를 스크롤할 수 있게 한다. */
+@media (max-width: 650px) and (max-height: 630px) {
+  .page { height: auto; min-height: 0; overflow: visible; }
+  .columns { display: flex; flex-direction: column; overflow: visible; }
+  .panel { min-height: 0; }
+  .calendarContent { min-height: 290px; }
+}

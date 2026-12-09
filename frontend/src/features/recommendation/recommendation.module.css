@@ -717,3 +717,485 @@
     margin-top: 8px;
   }
 }
+
+/* ================= MOBILE MEETING PLACE FLOW · 2026-12-09 =================
+   데스크톱 레이아웃은 그대로 두고, 모바일에서만 피그마 흐름을 반영한다.
+   모든 데이터와 클릭 동작은 기존 RecommendationPage가 계속 담당한다.
+   ====================================================================== */
+.routeMain { padding: 32px 24px; }
+.mobileTopbar,
+.mobileGroupIcon,
+.progressDots,
+.mobileOriginToggle,
+.mobileSavedStatus,
+.mobileFriendsToggle,
+.mobileEditMember,
+.mobileMapTeaser,
+.mobileMapClose,
+.mobileBottomBar { display: none; }
+.summaryProgress { display: flex; align-items: center; }
+
+@media (max-width: 680px) {
+  .routeMain { padding: 0; }
+  .page {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0 14px 10px;
+    background-color: #d8eae2;
+    background-image: radial-gradient(#bad6ca 0.8px, transparent 0.8px);
+    background-size: 12px 12px;
+    color: #49332e;
+  }
+  .page .header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0 -14px 0;
+    padding: 0 14px 8px;
+  }
+  /* 크기를 추측해서 따로 정의하지 않고 AppShell의 전역 shell-header 규칙을 그대로 쓴다. */
+  .mobileTopbar {
+    position: relative;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    width: calc(100% + 28px);
+    height: 60px;
+    margin: 0 -14px 15px;
+    padding: 0 12px;
+    background: var(--brown);
+    border-bottom: 2px solid var(--brown);
+  }
+  .mobileGroupSwitch {
+    position: relative;
+    justify-self: start;
+    z-index: 2;
+  }
+  /* summary 기본 화살표만 숨기고, 실제 그룹 아이콘 크기는 group-mark를 재사용한다. */
+  .mobileGroupTrigger {
+    list-style: none;
+    cursor: pointer;
+  }
+  .mobileGroupTrigger::-webkit-details-marker { display: none; }
+  .mobileGroupTrigger::marker { content: ''; }
+  .mobileGroupMenu {
+    top: calc(100% + 8px);
+    left: 0;
+    max-width: min(75vw, 280px);
+  }
+  /* map/page 등에서 숨긴 중앙 로고만 이 독립 페이지에서 다시 표시한다.
+     높이, 패딩, 서체, 테두리 등은 .shell-header .brand에서 그대로 상속한다. */
+  .mobileTopbar :global(.brand) {
+    display: flex !important; /* 다른 페이지의 "로고 숨김" 규칙보다 우선 */
+    justify-self: center;
+  }
+  .mobileHeaderRight {
+    justify-self: end;
+  }
+  .headerCopy { position: relative; padding-right: 44px; }
+  .headerCopy::after {
+    position: absolute;
+    right: 6px;
+    top: 10px;
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    content: '⌖';
+    border: 1px solid #689382;
+    border-radius: 9px;
+    background: #f8f2e9;
+    color: #8b5c4d;
+    font-size: 30px;
+    line-height: 1;
+    transform: rotate(-10deg);
+  }
+  .page .header h1 { margin: 4px 0; font-size: clamp(23px, 6.8vw, 29px); }
+  .page .header .eyebrow { font-size: 11px; letter-spacing: .18em; }
+  .page .header .backLink {
+    display: inline-flex;
+    align-self: flex-start;
+    min-height: 0;
+    margin-top: 2px;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #416f60;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .page .header .backLink:hover { background: transparent; color: #416f60; text-decoration: underline; }
+  .page .header p:not(.eyebrow) { margin: 5px 0 10px; font-size: 12px; }
+
+  .page .summary {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px 11px;
+    border: 1px solid #cadbcf;
+    border-radius: 15px;
+    background: #f5faf5;
+    box-shadow: none;
+  }
+  .mobileGroupIcon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: #dceee6;
+    color: #376e60;
+    font-size: 23px;
+  }
+  .groupCopy { min-width: 0; flex: 1; }
+  .page .summary strong { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .page .summaryKicker,
+  .page .summary .groupSubtitle { display: none; }
+  .summaryProgress { flex: none; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .progressDots { display: flex; gap: 3px; }
+  .progressDots span { display: block; width: 11px; height: 5px; border-radius: 4px; background: #d7e8df; }
+  .progressDots .dotReady { background: #3c7866; }
+  .page .summaryBadge { padding: 0; background: transparent; color: #356b5b; font-size: 11px; white-space: nowrap; }
+  .page .panel { display: flex; flex-direction: column; gap: 12px; }
+  .page .panel > .pollingHint { display: none; }
+  .departureLayout,
+  .page .departureLayout,
+  .friendsAndMap,
+  .page .friendsAndMap { display: contents; }
+
+  .page .origin,
+  .page .friends,
+  .page .recommendations {
+    min-width: 0;
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #d4e2d7;
+    border-radius: 15px;
+    background: #fff9f2;
+    box-shadow: 0 2px 0 #cad5c5;
+  }
+  .page .origin { order: 1; gap: 10px; }
+  .page .recommendations { order: 2; }
+  .page .friends { order: 3; }
+  .mobileMapTeaser { order: 4; }
+
+  /* 멤버 출발지는 현재 선택된 멤버의 입력/삭제 API를 그대로 사용한다. */
+  .page .origin > .sectionHead { display: none; }
+  .mobileOriginToggle,
+  .mobileFriendsToggle {
+    display: flex;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: #49332e;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mobileToggleIcon {
+    display: grid;
+    flex: 0 0 35px;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: #e0eee6;
+    color: #376d5e;
+    font-size: 23px;
+  }
+  .mobileToggleTitle,
+  .mobileFriendsToggle strong { min-width: 0; flex: 1; font-size: 15px; font-weight: 900; }
+  .mobileToggleAction,
+  .mobileFriendsToggle > span:last-child { flex: none; color: #3e7562; font-size: 11px; font-weight: 800; }
+  .mobileSavedStatus {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #e3f1e7;
+    color: #3b705c;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .page .origin[data-open='true'] > .mobileSavedStatus { display: none; }
+  .page .origin:not([data-open='true']) > :not(.mobileOriginToggle):not(.mobileSavedStatus) { display: none !important; }
+  .page .origin .targetLabel { font-size: 12px; }
+  .page .origin .targetLabel select { min-height: 38px; padding: 8px; }
+  .page .origin .searchRow { gap: 7px; }
+  .page .origin .searchRow input { min-height: 44px; font-size: 16px; }
+  .page .origin .primaryButton { padding: 9px 12px; min-height: 43px; }
+  .page .origin .searchResults { padding: 8px; }
+  .page .origin .searchResults :global(.empty) { padding: 15px 0; font-size: 12px; }
+  .page .origin .savedOrigin { gap: 4px; padding: 9px; }
+  .page .origin > :global(.hint) { font-size: 11px; }
+
+  /* 카드의 안쪽은 버튼으로 간단히 접고 펼칠 수 있다. */
+  .page .friends > .sectionHead { display: none; }
+  .page .friends:not([data-open='true']) > :not(.mobileFriendsToggle) { display: none !important; }
+  .page .friends .memberGrid { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+  /* 각 멤버를 컴팩트한 목록 행으로: 이름/장소 한 줄, 조작 버튼 한 줄. */
+  .page .friends .memberCard {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "name place"
+      "note note"
+      "actions actions";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 3px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 2px;
+    border: 0;
+    border-top: 1px solid #e9dbd0 !important; /* 번호/지도 마커 색상은 유지 */
+    border-radius: 0;
+    background: transparent;
+  }
+  .page .friends .memberTitle {
+    grid-area: name;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .page .friends .memberNumber { width: 25px; height: 25px; flex: 0 0 25px; }
+  .page .friends .mobileMemberName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .page .friends .mobileMemberDeparture {
+    grid-area: place;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    color: #64756e;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: right;
+  }
+  .page .friends .mobileMemberNote {
+    grid-area: note;
+    min-width: 0;
+    margin: 0 0 0 33px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #858076;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .page .friends .memberActions {
+    grid-area: actions;
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 2px 0 0 33px;
+  }
+  /* 원래 map.module.css의 width:100% / overflow-wrap:anywhere 때문에 버튼 글자가 세로로 깨졌음. */
+  .page .friends .memberActions > button,
+  .page .friends .memberActions > .mobileEditMember {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: left;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+  .page .friends .mobileEditMember {
+    color: #336f60;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .page .friends > :global(.hint) { margin-top: 8px; font-size: 10px; }
+
+  /* 지도는 휴대폰에서 작은 티저 + 팝업으로 전환한다. */
+  .mobileMapTeaser { display: block; padding: 2px 5px 10px; }
+  .mobileMapTeaser button { display: flex; justify-content: space-between; width: 100%; padding: 3px 1px; border: 0; background: transparent; color: #476e60; font-size: 13px; font-weight: 900; cursor: pointer; }
+  .mobileMapTeaser p { margin: 4px 0 0; color: #728578; font-size: 11px; }
+  .page .mapPanel { display: none; }
+  .page .mapPanelOpen {
+    position: fixed;
+    z-index: 110;
+    display: block;
+    inset: 4dvh 12px auto;
+    width: calc(100vw - 24px);
+    max-height: 92dvh;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 12px;
+    overflow-y: auto;
+    border: 2px solid #4a322c;
+    border-radius: 16px;
+    background: #fff9f2;
+    box-shadow: 0 8px 45px #1c1a17a0;
+  }
+  .page .mapHeading { margin: 0 30px 12px 0; }
+  .page .mapHeading .sectionKicker,
+  .page .mapHeading .sectionSubtitle { display: none; }
+  .page .mapHeading.sectionHead {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #49332e;
+  }
+  .page .mapHeading h3 { color: #49332e; font-size: 16px; }
+  .page .mapHeading .viewAll { padding: 7px; color: #3b6e60; border: 0; }
+  .mobileMapClose {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: #e6ece4;
+    color: #4a322c;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  /* 실제 추천 결과가 생성되면 기존 상세 카드, 지도 선택, Nearby, 투표 기능을 모두 보여 준다. */
+  .page .recommendations:not(.hasRecommendations) { display: none; }
+  .page .recommendations .sectionHead { margin: -11px -12px 10px; min-height: 0; padding: 12px; }
+  .page .recommendations h2 { font-size: 15px; }
+  .page .recommendations .sectionKicker { display: none; }
+  .page .recommendations .sectionHead > .badge { font-size: 10px; }
+  .page .recommendations .stationGrid { grid-template-columns: 1fr; }
+  .page .recommendations .stationCard { padding: 12px; }
+  .desktopRecommendButton { display: none; }
+  .page .recommendations > :global(.hint) { font-size: 11px; }
+
+  .mobileBottomBar {
+    position: sticky;
+    z-index: 50;
+    bottom: 0;
+    display: block;
+    margin: auto -14px -10px;
+    padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e0e7de;
+    background: #fff9f2;
+    box-shadow: 0 -4px 16px #45322710;
+  }
+  .mobileBottomBar p { margin: 0 0 7px; color: #745f55; text-align: center; font-size: 11px; }
+  .mobileBottomBar button { width: 100%; min-height: 48px; border-radius: 9px; font-size: 15px; }
+}
+
+@media (max-width: 380px) {
+  .page { padding-inline: 10px; }
+  .page .header { margin-inline: -10px; padding-inline: 10px; }
+  .mobileTopbar { width: calc(100% + 20px); margin-inline: -10px; }
+  .page .summary { padding-inline: 7px; }
+  .page .summaryBadge { font-size: 10px; }
+  .mobileBottomBar { margin-inline: -10px; padding-inline: 10px; }
+}
+
+/* 바로 진입하는 새 추천 화면의 로딩 상태: 예전 페이지를 별도로 노출하지 않는다. */
+.entryNotice {
+  padding: 18px 20px;
+  border: 1.5px solid var(--place-line, #d9c6b2);
+  border-radius: 12px;
+  background: var(--place-paper, #fffaf2);
+  color: var(--place-brown, #4a322c);
+  font-size: 14px;
+}
+.entryNotice p { margin: 0; }
+.entryNotice p + p { margin-top: 12px; }
+.entryNotice a { color: #3a7667; font-weight: 700; }
+.entryHomeLink {
+  color: #fff7ed;
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+@media (max-width: 680px) {
+  .entryState .mobileTopbar > :global(.group-mark) { justify-self: start; }
+  .entryNotice { margin-top: 2px; padding: 15px 16px; }
+}
+
+/* 모바일 추천 페이지: 표시된 안내 문구만 숨기고, 기존 기능은 유지한다. */
+@media (max-width: 680px) {
+  /* MEETING PLACE, 큰 제목, 소개 문구는 모바일에서만 숨긴다. */
+  .page .headerCopy > p,
+  .page .headerCopy > h1 {
+    display: none;
+  }
+
+  /* 그룹 채팅 돌아가기와 오른쪽 장식 아이콘을 한 줄에서 보여 준다. */
+  .page .headerCopy {
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .page .headerCopy::after {
+    top: 0;
+  }
+  .page .header .backLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 0;
+    padding: 5px 0;
+  }
+
+  /* '출발지를 입력하면 친구들의 위치를...' 문구만 숨긴다. 버튼 기능은 유지. */
+  .mobileMapTeaser > p {
+    display: none;
+  }
+  .mobileMapTeaser {
+    padding-bottom: 4px;
+  }
+
+  /* 로딩 화면에는 돌아가기 링크가 없으므로 장식 아이콘이 겹치지 않도록 한다. */
+  .entryState .headerCopy::after {
+    display: none;
+  }
+}

@@ -1,10 +1,11 @@
 import { Suspense } from 'react'
-import RecommendationPage from '@/features/recommendation/RecommendationPage'
+import RecommendationPage, { RecommendationEntryState } from '@/features/recommendation/RecommendationPage'
+import layout from '@/features/recommendation/recommendation.module.css'
 
 export default function Page() {
   return (
-    <main style={{ padding: '32px 24px' }}>
-      <Suspense fallback={<p>추천 페이지를 준비하고 있어요.</p>}><RecommendationPage /></Suspense>
+    <main className={layout.routeMain}>
+      <Suspense fallback={<RecommendationEntryState />}><RecommendationPage /></Suspense>
     </main>
   )
 }

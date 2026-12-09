@@ -1023,7 +1023,24 @@ h3,
   font-size: 14px;
   text-decoration: none;
 }
-.group-menu a:hover {
+.group-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.group-menu a:hover,
+.group-menu button:hover {
   background: var(--cream);
 }
 .group-menu .group-menu-all {
@@ -1399,4 +1416,90 @@ h3,
 .center-card .btn,
 .center-brand .brand {
   font-synthesis: none;
+}
+
+/* 모바일: 지도의 설명 헤더를 접고, 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 */
+@media (max-width: 650px) {
+  .map-hide-mobile {
+    display: none;
+  }
+
+  .shell-header .brand {
+    display: none;
+  }
+  .shell-header .header-right {
+    grid-column: 3;
+  }
+  /* 약속 목록처럼 팀을 고르는 화면: 왼쪽 그룹 버튼에 선택한 팀 이름과 ⌄ 를 같이 보여준다 */
+  .group-switch-wrap.is-filter .group-switch {
+    min-height: 36px;
+    padding: 3px 9px 3px 4px;
+    border: 1px solid rgba(245, 235, 221, 0.45);
+    border-radius: 999px;
+    gap: 6px;
+  }
+  .group-switch-wrap.is-filter .group-switch .group-name {
+    display: block;
+    max-width: 120px;
+    font-size: 13px;
+  }
+  .group-switch-wrap.is-filter .group-switch > svg {
+    display: block;
+  }
+}
+
+/* PC 지도도 약속 페이지와 같은 콘텐츠 폭(1208px)으로 가운데 정렬한다.
+   1280px 컨테이너 - 좌우 36px 여백 = 1208px. 모바일 화면은 변경하지 않는다. */
+@media (min-width: 961px) {
+  .content:has(.meeting-spot-desktop),
+  .content:has(.transit-map-desktop) {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 20px 36px 18px;
+  }
+}
+
+/* 지도 화면의 상단 네비게이션 높이를 그룹 홈·채팅과 같은 72px로 통일한다.
+   지도 페이지 밖에는 영향이 없도록 AppShell의 map 레이아웃에만 적용. */
+@media (min-width: 1051px) {
+  .app-shell[data-layout='map'] > .shell-header {
+    height: 72px;
+    min-height: 72px;
+  }
+  .app-shell[data-layout='map'] > .shell-body {
+    min-height: calc(100dvh - 72px);
+  }
+}
+/* 두 지도 탭 모두 자체 좌측 패널에서 전환하므로, 데스크톱에서만 중복 상단 탭을 감춘다. */
+@media (min-width: 651px) {
+  .map-transit-top {
+    display: none !important;
+  }
+}
+
+/* PC의 추억·그룹 설정 등 일반 페이지도 다른 탭과 같은 헤더 높이로 통일.
+   AppShell의 page 레이아웃에만 적용하고 모바일 헤더는 그대로 둔다. */
+@media (min-width: 1051px) {
+  .app-shell[data-layout='page'] > .shell-header {
+    height: 72px;
+    min-height: 72px;
+  }
+  .app-shell[data-layout='page'] > .shell-body {
+    min-height: calc(100dvh - 72px);
+  }
+}
+/* 모바일 상단 모여락 로고 복구 */
+@media (max-width: 650px) {
+  .shell-header .brand {
+    display: flex;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .shell-header .brand-dots {
+    display: none;
+  }
 }

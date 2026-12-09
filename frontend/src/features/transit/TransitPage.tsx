@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import TransitCanvas from "./TransitCanvas";
 import { loadMapSdk } from "./sdk";
 import type { Place, TransitRoute } from "./types";
@@ -53,7 +54,8 @@ const fareLabel = (route: TransitRoute) => {
 
 export default function TransitPage({
   embedded = false,
-}: { embedded?: boolean } = {}) {
+  meetingsHref,
+}: { embedded?: boolean; meetingsHref?: string } = {}) {
   const [origin, setOrigin] = useState<Place | null>(null);
   const [destination, setDestination] = useState<Place | null>(null);
   const [queries, setQueries] = useState({ origin: "", destination: "" });
@@ -70,6 +72,7 @@ export default function TransitPage({
   const searchVersion = useRef(0);
   const requestVersion = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(
     () => () => {
@@ -248,252 +251,241 @@ export default function TransitPage({
   const hasPath = !!activeRoute?.hub_line?.length || activeRoute?.steps.some((step) => step.points.length >= 2);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} transit-map-desktop`}>
       {!embedded && (
         <header className={styles.header}>
           <div>
-            <span className={styles.badge}>MeetMap · 교통 보기</span>
+            <span className={styles.badge}>모여락 · 교통 경로</span>
             <h1>대중교통 길찾기</h1>
-            <p className={styles.hint}>
-              출발지와 목적지를 검색하고, 이동 경로와 환승 안내를 확인하세요.
-            </p>
+            <p className={styles.hint}>출발지와 목적지를 검색하고 경로를 확인하세요.</p>
           </div>
           <a href="/groups">내 그룹</a>
         </header>
       )}
       <div className={styles.layout}>
-        <aside className={styles.panel}>
-          <h2>어디로 이동할까요?</h2>
-          {(["origin", "destination"] as const).map((target) => (
-            <form
-              key={target}
-              onSubmit={(event) => {
-                event.preventDefault();
-                void search(target);
-              }}
-            >
-              <label className={styles.label} htmlFor={`transit-${target}`}>
-                {target === "origin" ? "출발지" : "목적지"}
-              </label>
-              <div className={styles.row}>
-                <input
-                  id={`transit-${target}`}
-                  className={styles.input}
-                  value={queries[target]}
-                  placeholder={
-                    target === "origin" ? "예: 홍대입구역" : "예: 강남역"
-                  }
-                  onChange={(event) => editQuery(target, event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && event.nativeEvent.isComposing)
-                      event.preventDefault();
-                  }}
-                />
-                <button
-                  className={styles.button}
-                  type="submit"
-                  disabled={searching}
-                >
-                  검색
-                </button>
-              </div>
-              <p className={styles.selectedPlace}>
-                {(target === "origin" ? origin : destination)
-                  ? "✓ 장소 선택 완료"
-                  : "검색 결과에서 장소를 선택해 주세요."}
-              </p>
-            </form>
-          ))}
-          <button
-            className={`${styles.button} ${styles.secondary} ${styles.wide}`}
-            onClick={swap}
-            type="button"
-          >
-            출발 · 도착 바꾸기 ⇅
-          </button>
-          {searching && (
-            <p className={styles.hint} role="status">
-              장소 검색 중…
-            </p>
-          )}
-          {searchMessage && (
-            <p className={styles.error} role="status">
-              {searchMessage}
-            </p>
-          )}
-          {!!results.length && (
-            <div className={styles.results} aria-label="장소 검색 결과">
-              <p className={styles.hint}>
-                {searchTarget === "origin" ? "출발지" : "목적지"}로 선택
-              </p>
-              {results.map((place) => (
-                <button
-                  type="button"
-                  key={place.id}
-                  className={styles.searchItem}
-                  onClick={() => choosePlace(place)}
-                >
-                  <strong>{place.name}</strong>
-                  <div className={styles.hint}>{place.address}</div>
-                </button>
-              ))}
+        <aside className={styles.panel} aria-label="교통 경로 검색과 안내">
+          <div className={styles.panelTop}>
+            <p className={styles.kicker}>TRANSIT ROUTE</p>
+            <div className={styles.panelTitleRow}>
+              <h1 className={styles.panelTitle}>어디로 이동할까요?</h1>
+              {meetingsHref && <Link className={styles.mobileTabLink} href={meetingsHref}>약속 장소</Link>}
             </div>
-          )}
-          <button
-            className={`${styles.button} ${styles.wide}`}
-            type="button"
-            onClick={loadRoutes}
-            disabled={!origin || !destination || loading}
-          >
-            {loading ? "교통 경로 조회 중…" : "교통 보기"}
-          </button>
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
-          {!!routes.length && (
-            <>
-              <div className={styles.filters}>
-                <select
-                  aria-label="교통수단 필터"
-                  value={filter}
-                  onChange={(event) => {
-                    setFilter(event.target.value);
-                    setSelectedId("");
-                  }}
-                >
-                  <option value="ALL">전체 수단</option>
-                  <option value="TRAIN">기차 포함</option>
-                  <option value="EXPRESSBUS">고속·시외버스 포함</option>
-                  <option value="SUBWAY">지하철</option>
-                  <option value="BUS">버스</option>
-                  <option value="BUS_AND_SUBWAY">버스 + 지하철</option>
-                </select>
-                <select
-                  aria-label="경로 정렬"
-                  value={sort}
-                  onChange={(event) => {
-                    setSort(event.target.value);
-                    setSelectedId("");
-                  }}
-                >
-                  <option value="time">최소 시간순</option>
-                  <option value="transfers">최소 환승순</option>
-                </select>
-              </div>
-              <p className={styles.hint}>
-                조회된 경로 {routes.length}개 · 표시 {visibleRoutes.length}개
-              </p>
-              {!visibleRoutes.length && (
+            <p className={styles.panelIntro}>출발지와 목적지를 정하고 교통 경로를 확인해요.</p>
+            {meetingsHref && (
+              <nav className={styles.viewTabs} aria-label="지도 보기 선택">
+                <Link className={styles.viewTabLink} href={meetingsHref}>약속 장소</Link>
+                <span className={styles.viewTabCurrent} aria-current="page">교통 경로</span>
+              </nav>
+            )}
+          </div>
+
+          <div className={styles.panelBody}>
+            <div className={`${styles.sectionHeading} ${styles.searchSectionHeading}`}>
+              <strong>출발지 · 목적지</strong>
+              <span>대중교통 기준</span>
+            </div>
+            {(["origin", "destination"] as const).map((target) => (
+              <form
+                className={styles.placeForm}
+                key={target}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void search(target);
+                }}
+              >
+                <label className={styles.label} htmlFor={`transit-${target}`}>
+                  {target === "origin" ? "출발지" : "목적지"}
+                </label>
+                <div className={styles.row}>
+                  <input
+                    id={`transit-${target}`}
+                    className={styles.input}
+                    value={queries[target]}
+                    placeholder={target === "origin" ? "예: 홍대입구역" : "예: 강남역"}
+                    onChange={(event) => editQuery(target, event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && event.nativeEvent.isComposing)
+                        event.preventDefault();
+                    }}
+                  />
+                  <button className={styles.button} type="submit" disabled={searching}>
+                    검색
+                  </button>
+                </div>
+                {(target === "origin" ? origin : destination) && (
+                  <p className={styles.selectedPlace} role="status">✓ 장소 선택 완료</p>
+                )}
+              </form>
+            ))}
+            <button
+              className={`${styles.button} ${styles.secondary} ${styles.wide}`}
+              onClick={swap}
+              type="button"
+            >
+              출발 · 도착 바꾸기 ⇅
+            </button>
+            {searching && <p className={styles.hint} role="status">장소 검색 중…</p>}
+            {searchMessage && <p className={styles.error} role="status">{searchMessage}</p>}
+            {!!results.length && (
+              <div className={styles.results} aria-label="장소 검색 결과">
                 <p className={styles.hint}>
-                  이 수단의 경로가 없어요. 다른 수단을 선택해 주세요.
+                  {searchTarget === "origin" ? "출발지" : "목적지"}로 선택
                 </p>
-              )}
-              <div className={styles.routeList}>
-                {visibleRoutes.map((route, index) => (
+                {results.map((place) => (
                   <button
                     type="button"
-                    key={route.id}
-                    aria-pressed={activeRoute?.id === route.id}
-                    className={`${styles.routeCard} ${activeRoute?.id === route.id ? styles.active : ""}`}
-                    onClick={() => setSelectedId(route.id)}
+                    key={place.id}
+                    className={styles.searchItem}
+                    onClick={() => choosePlace(place)}
                   >
-                    <span className={styles.badge}>
-                      경로 {index + 1} · {modeName(route.mode)}
-                    </span>
-                    <div className={styles.routeTitle}>
-                      {timeLabel(route.seconds)}
-                    </div>
-                    <div>
-                      {route.transfers === null
-                        ? "환승 정보 없음"
-                        : `환승 ${route.transfers}회`}{" "}
-                      · {route.hub_line?.length ? "거점 간 직선거리 합계 " : ""}{distanceLabel(route.distance)}
-                    </div>
-                    <p className={styles.hint}>예상 요금 {fareLabel(route)}</p>
-                    <p className={styles.hint}>
-                      {route.steps
-                        .map((step) => modeName(step.mode))
-                        .join(" → ")}
-                    </p>
+                    <strong>{place.name}</strong>
+                    <div className={styles.hint}>{place.address}</div>
                   </button>
                 ))}
               </div>
-            </>
-          )}
+            )}
+            <button
+              className={`${styles.button} ${styles.wide} ${styles.searchRoutes}`}
+              type="button"
+              onClick={loadRoutes}
+              disabled={!origin || !destination || loading}
+            >
+              {loading ? "교통 경로 조회 중…" : "교통 보기"}
+            </button>
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+
+            {!!routes.length && (
+              <>
+                <div className={styles.sectionHeading}>
+                  <strong>추천 교통 경로</strong>
+                  <span>{visibleRoutes.length}개 표시</span>
+                </div>
+                <div className={styles.filters}>
+                  <select
+                    aria-label="교통수단 필터"
+                    value={filter}
+                    onChange={(event) => { setFilter(event.target.value); setSelectedId(""); }}
+                  >
+                    <option value="ALL">전체 수단</option>
+                    <option value="TRAIN">기차 포함</option>
+                    <option value="EXPRESSBUS">고속·시외버스 포함</option>
+                    <option value="SUBWAY">지하철</option>
+                    <option value="BUS">버스</option>
+                    <option value="BUS_AND_SUBWAY">버스 + 지하철</option>
+                  </select>
+                  <select
+                    aria-label="경로 정렬"
+                    value={sort}
+                    onChange={(event) => { setSort(event.target.value); setSelectedId(""); }}
+                  >
+                    <option value="time">최소 시간순</option>
+                    <option value="transfers">최소 환승순</option>
+                  </select>
+                </div>
+                <p className={styles.hint}>
+                  조회된 경로 {routes.length}개 · 표시 {visibleRoutes.length}개
+                </p>
+                {!visibleRoutes.length && (
+                  <p className={styles.hint}>이 수단의 경로가 없어요. 다른 수단을 선택해 주세요.</p>
+                )}
+                <div className={styles.routeList}>
+                  {visibleRoutes.map((route, index) => (
+                    <button
+                      type="button"
+                      key={route.id}
+                      aria-pressed={activeRoute?.id === route.id}
+                      className={`${styles.routeCard} ${activeRoute?.id === route.id ? styles.active : ""}`}
+                      onClick={() => setSelectedId(route.id)}
+                    >
+                      <span className={styles.routePin} aria-hidden="true"><span>{index + 1}</span></span>
+                      <span className={styles.routeCardText}>
+                        <strong>{timeLabel(route.seconds)}</strong>
+                        <small>{modeName(route.mode)} · {route.transfers === null ? "환승 정보 없음" : `환승 ${route.transfers}회`}</small>
+                        <small>{route.hub_line?.length ? "거점 간 직선거리 합계 " : ""}{distanceLabel(route.distance)} · {fareLabel(route)}</small>
+                        <small>{route.steps.map((step) => modeName(step.mode)).join(" → ")}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {activeRoute && (
+              <details key={activeRoute.id} className={styles.routeDetails} ref={detailsRef}>
+                <summary>이렇게 이동하세요 · 상세 경로 안내</summary>
+                <p className={styles.hint}>
+                  TAGO 장거리편은 오늘 시간표 기준이며, 역·터미널 전후 시내 구간은 조회 시점의 예상 시간입니다.
+                </p>
+                {!activeRoute.steps.length && <p>이 경로의 구간별 안내가 제공되지 않았어요.</p>}
+                <ol className={styles.steps}>
+                  {activeRoute.steps.map((step, index) => {
+                    const transfer =
+                      ["BUS", "SUBWAY", "TRAIN", "EXPRESSBUS"].includes(step.mode) &&
+                      activeRoute.steps.slice(0, index).some(
+                        (previous) => ["BUS", "SUBWAY", "TRAIN", "EXPRESSBUS"].includes(previous.mode),
+                      );
+                    return (
+                      <li key={index} className={styles.step}>
+                        {transfer && <span className={styles.transfer}>다음 교통수단으로 환승</span>}
+                        <span className={styles.badge}>{index + 1} · {modeName(step.mode)}</span>
+                        <h3>{step.guidance}</h3>
+                        {!!step.vehicles.length && <p>이용 노선: {step.vehicles.join(" / ")}</p>}
+                        {step.stops.length >= 2 && (
+                          <p>승차: {step.stops[0]} → 하차: {step.stops[step.stops.length - 1]}</p>
+                        )}
+                        <p className={styles.hint}>
+                          {timeLabel(step.seconds)}
+                          {step.distance !== null && ` · ${distanceLabel(step.distance)}`}
+                        </p>
+                        {!!step.stops.length && (
+                          <details>
+                            <summary>경유 정류장·역 보기</summary>
+                            <p className={styles.hint}>{step.stops.join(" → ")}</p>
+                          </details>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            )}
+          </div>
         </aside>
-        <section>
-          <TransitCanvas
-            origin={origin}
-            destination={destination}
-            route={activeRoute}
-          />
-          <p className={styles.hint}>
+
+        <section className={styles.mapArea} aria-label="교통 경로 지도">
+          <TransitCanvas origin={origin} destination={destination} route={activeRoute} />
+          <p className={styles.mapLegend}>
             지도: 출발·도착 표시 / 파란색 버스 / 보라색 지하철 / 초록색 기차 / 주황색 고속·시외버스 / 회색 점선 도보
             {!!activeRoute?.hub_line?.length && " / 청회색 점선은 경로 좌표가 없는 구간의 직선 연결"}
           </p>
           {activeRoute && !hasPath && (
-            <p className={styles.hint}>
+            <p className={styles.mapNoPath}>
               이 경로는 표시 가능한 좌표가 없어 상세 안내만 제공해요.
             </p>
           )}
           {activeRoute && (
-            <section className={`${styles.panel} ${styles.details}`}>
-              <h2>이렇게 이동하세요</h2>
-              <p className={styles.hint}>
-                TAGO 장거리편은 오늘 시간표 기준이며, 역·터미널 전후 시내 구간은 조회 시점의 예상 시간입니다.
-              </p>
-              {!activeRoute.steps.length && (
-                <p>이 경로의 구간별 안내가 제공되지 않았어요.</p>
-              )}
-              <ol className={styles.steps}>
-                {activeRoute.steps.map((step, index) => {
-                  const transfer =
-                    ["BUS", "SUBWAY", "TRAIN", "EXPRESSBUS"].includes(step.mode) &&
-                    activeRoute.steps
-                      .slice(0, index)
-                      .some(
-                        (previous) =>
-                          ["BUS", "SUBWAY", "TRAIN", "EXPRESSBUS"].includes(previous.mode),
-                      );
-                  return (
-                    <li key={index} className={styles.step}>
-                      {transfer && (
-                        <span className={styles.transfer}>
-                          다음 교통수단으로 환승
-                        </span>
-                      )}
-                      <span className={styles.badge}>
-                        {index + 1} · {modeName(step.mode)}
-                      </span>
-                      <h3>{step.guidance}</h3>
-                      {!!step.vehicles.length && (
-                        <p>이용 노선: {step.vehicles.join(" / ")}</p>
-                      )}
-                      {step.stops.length >= 2 && (
-                        <p>
-                          승차: {step.stops[0]} → 하차:{" "}
-                          {step.stops[step.stops.length - 1]}
-                        </p>
-                      )}
-                      <p className={styles.hint}>
-                        {timeLabel(step.seconds)}
-                        {step.distance !== null && ` · ${distanceLabel(step.distance)}`}
-                      </p>
-                      {!!step.stops.length && (
-                        <details>
-                          <summary>경유 정류장·역 보기</summary>
-                          <p className={styles.hint}>
-                            {step.stops.join(" → ")}
-                          </p>
-                        </details>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
+            <div className={styles.mapSummary} aria-live="polite">
+              <div className={styles.mapSummaryText}>
+                <span className={styles.mapSummaryBadge}>{modeName(activeRoute.mode)}</span>
+                <h2>{timeLabel(activeRoute.seconds)}</h2>
+                <p>
+                  {origin?.name} → {destination?.name} · {activeRoute.transfers === null ? "환승 정보 없음" : `환승 ${activeRoute.transfers}회`}
+                </p>
+                <p>예상 요금 {fareLabel(activeRoute)}</p>
+              </div>
+              <button
+                type="button"
+                className={styles.mapSummaryAction}
+                onClick={() => {
+                  if (detailsRef.current) {
+                    detailsRef.current.open = true;
+                    detailsRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                  }
+                }}
+              >
+                상세 경로 보기
+              </button>
+            </div>
           )}
         </section>
       </div>

@@ -1034,238 +1034,907 @@
   }
 }
 
-/* ===== 모바일(650px 이하) 추억 화면 (피그마 시안) =====
-   PC·태블릿에서는 모바일 전용 블록(.mhm)을 숨기고, 모바일에서는 기존 카드 묶음(.mh-grid)과 머리말을 숨긴다. */
+/* ===== 추억 화면 (피그마 시안, 모바일·PC 공통) =====
+   기본값은 모바일(2열 카드), 651px 이상(PC·태블릿)에서는 아래쪽 @media 로 4열 카드·넓은 탭으로 바뀐다. */
 .mhm {
+  margin-top: -10px;
+}
+
+/* 화면 제목(우리의 추억)은 눈에는 안 보이게 두고, 위쪽 공간을 아끼려고 버튼은 탭 줄에 붙인다 */
+.mhm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* 모바일: 버튼 줄(오른쪽 정렬) 아래에 탭 */
+.mhm-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+.mhm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mhm-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--brown);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mhm-cam {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brown);
+  color: var(--cream);
+  box-shadow: 0 2px 0 rgba(70, 48, 43, 0.25);
+}
+.mhm-camtxt {
   display: none;
 }
-@media (max-width: 650px) {
-  .mh-pagehead,
-  .mh-grid {
-    display: none;
-  }
-  .mhm {
-    display: block;
-    margin-top: -6px;
-  }
 
-  /* 머리말: ARCHIVE / 우리의 추억 + 사진 올리기(카메라) 버튼 */
-  .mhm-head {
-    display: flex;
+/* 폴더 모양 탭 */
+.mhm-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  border-bottom: 2px solid var(--brown);
+}
+.mhm-tabs button {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 4px;
+  border: 2px solid var(--brown);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #dccdb8;
+  color: var(--brown);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mhm-tabs button.on {
+  height: 48px;
+  margin-bottom: -2px;
+  background: var(--cream);
+}
+.mhm-tabs svg {
+  flex: none;
+}
+
+.mhm-body {
+  padding-top: 14px;
+}
+
+/* 카드 (모바일 2열) */
+.mhm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.mhm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--brown);
+  text-decoration: none;
+}
+.mhm-img {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.95;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--peach);
+}
+.mhm-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mhm-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(70, 48, 43, 0.82);
+  color: var(--cream);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+.mhm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mhm-card strong {
+  padding: 0 2px;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mhm-card small {
+  padding: 0 2px;
+  font-size: 11px;
+  color: #8a7770;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 페이지 번호 */
+.mhm-pager {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+.mhm-pager button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 2px solid var(--brown);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--brown);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mhm-pager button.on {
+  background: var(--brown);
+  color: var(--cream);
+}
+.mhm-pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 기록 탭: 사진이 있든 없든 같은 크기의 박스 (사진 왼쪽 · 글 오른쪽) */
+.mhm-body .rc-list {
+  gap: 12px;
+}
+.mhm-body .rc-card {
+  height: 108px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.mhm-body .rc-cover {
+  width: 104px;
+  height: 100%;
+}
+.mhm-body .rc-cover img {
+  height: 100%;
+}
+.mhm-body .rc-body {
+  padding: 8px 12px;
+  gap: 2px;
+}
+.mhm-body .rc-card {
+  position: relative;
+}
+/* 사진 장수 칩은 오른쪽 아래에 띄워서, 글자가 가려지지 않게 해요 */
+.mhm-body .rc-chips {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  margin: 0;
+}
+.mhm-body .rc-line:not(:last-child) {
+  padding-right: 84px;
+}
+.mhm-body .rc-del {
+  top: 8px;
+  right: 8px;
+}
+
+.mhm-empty {
+  padding: 28px 8px;
+  text-align: center;
+  color: var(--muted);
+}
+.mhm-skel {
+  height: 240px;
+  border-radius: 8px;
+  background: rgba(245, 235, 221, 0.6);
+}
+
+/* 추억 지도 탭 */
+.mhm-map {
+  padding: 10px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.mhm-maphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 8px;
+  color: var(--brown);
+}
+.mhm-maphead a {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+}
+
+/* ---- PC · 태블릿 (651px 이상) ---- */
+@media (min-width: 651px) {
+  .mhm {
+    margin-top: -8px;
+  }
+  .mhm-bar {
+    flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 12px;
-    margin: 0 2px 16px;
-  }
-  .mhm-head p {
-    margin: 0 0 4px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    color: var(--brown);
-  }
-  .mhm-head h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 400;
-    line-height: 1.15;
-    color: var(--brown);
-  }
-  .mhm-cam {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 12px;
-    background: var(--brown);
-    color: var(--cream);
-    box-shadow: 0 2px 0 rgba(70, 48, 43, 0.25);
-  }
-
-  /* 폴더 모양 탭 */
-  .mhm-actions { display: flex; align-items: flex-end; gap: 8px; }
-  .mhm-all { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 2px solid var(--brown); border-radius: 999px; background: var(--cream); color: var(--brown); font-size: 12px; font-weight: 700; text-decoration: none; }
-  .mhm-tabs {
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
+    gap: 16px;
     border-bottom: 2px solid var(--brown);
   }
-  .mhm-tabs button {
-    flex: 1 1 0;
-    display: flex;
+  .mhm-bar .mhm-tabs {
+    border-bottom: 0;
+  }
+  .mhm-actions {
+    padding-bottom: 6px;
+  }
+  .mhm-all {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .mhm-cam {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-width: 0;
-    height: 42px;
-    padding: 0 4px;
-    border: 2px solid var(--brown);
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    background: #dccdb8;
-    color: var(--brown);
-    font: inherit;
-    font-size: 15px;
+    gap: 8px;
+    width: auto;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
     font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
   }
-  .mhm-tabs button.on {
-    height: 48px;
-    margin-bottom: -2px;
-    background: var(--cream);
+  .mhm-cam svg {
+    width: 18px;
+    height: 18px;
   }
-  .mhm-tabs svg {
-    flex: none;
+  .mhm-camtxt {
+    display: inline;
   }
 
+  .mhm-tabs {
+    gap: 4px;
+  }
+  .mhm-tabs button {
+    flex: none;
+    width: 150px;
+    height: 40px;
+    border-radius: 8px 8px 0 0;
+    font-size: 15px;
+  }
+  .mhm-tabs button.on {
+    height: 46px;
+  }
+  .mhm-body {
+    padding-top: 32px;
+  }
+
+  /* 사진 카드: 4열, 넓고 납작한 사진 + 아래 한 줄(제목 왼쪽 · 날짜/장소 오른쪽) */
+  .mhm-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mhm-card {
+    gap: 0;
+    padding: 6px 6px 8px;
+  }
+  .mhm-img {
+    aspect-ratio: 2.8;
+    margin-bottom: 6px;
+  }
+  .mhm-info {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mhm-card strong {
+    flex: 0 1 auto;
+    font-size: 13px;
+  }
+  .mhm-card small {
+    flex: 0 1 auto;
+    font-size: 11px;
+    text-align: right;
+  }
+  .mhm-pager {
+    margin: 24px 0 8px;
+  }
+  .mhm-pager button {
+    min-width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  /* 기록 탭: 2열 */
+  .mhm-body .rc-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mhm-body .rc-card {
+    height: 116px;
+  }
+  .mhm-body .rc-cover {
+    width: 130px;
+  }
+}
+@media (min-width: 651px) and (max-width: 900px) {
+  .mhm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mhm-body .rc-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 화면 높이가 낮은 PC(노트북 등)에서는 간격을 줄여 스크롤이 생기지 않게 */
+@media (min-width: 651px) and (max-height: 780px) {
+  .mhm-img {
+    aspect-ratio: 3.8;
+  }
   .mhm-body {
     padding-top: 14px;
   }
-
-  /* 2열 카드 */
   .mhm-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 10px;
+    gap: 8px;
   }
-  .mhm-card {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-    padding: 6px 6px 8px;
-    border: 2px solid var(--brown);
-    border-radius: 8px;
-    background: var(--cream);
-    color: var(--brown);
-    text-decoration: none;
-  }
-  .mhm-img {
-    position: relative;
-    display: block;
-    aspect-ratio: 1.38;
-    margin-bottom: 4px;
-    border-radius: 4px;
-    overflow: hidden;
-    background: var(--peach);
-  }
-  .mhm-img img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .mhm-count {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    min-width: 20px;
-    padding: 1px 6px;
-    border-radius: 10px;
-    background: rgba(70, 48, 43, 0.82);
-    color: var(--cream);
-    font-size: 11px;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .mhm-card strong {
-    padding: 0 2px;
-    font-size: 14px;
-    line-height: 1.3;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .mhm-card small {
-    padding: 0 2px;
-    font-size: 11px;
-    color: #8a7770;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* 페이지 번호 */
   .mhm-pager {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin: 18px 0 6px;
+    margin: 10px 0 0;
   }
-  .mhm-pager button {
-    min-width: 36px;
-    height: 36px;
-    padding: 0 8px;
-    border: 2px solid var(--brown);
-    border-radius: 6px;
-    background: var(--cream);
-    color: var(--brown);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .mhm-pager button.on {
-    background: var(--brown);
-    color: var(--cream);
-  }
-  .mhm-pager button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  /* 기록 탭: PC "지난 기록" 목록과 같은 모양 (사진 왼쪽 · 글 오른쪽) */
   .mhm-body .rc-list {
-    gap: 12px;
+    gap: 8px;
   }
   .mhm-body .rc-card {
-    border: 2px solid var(--brown);
-    border-radius: 8px;
-    background: var(--cream);
+    height: 90px;
   }
   .mhm-body .rc-cover {
-    width: 104px;
+    width: 96px;
   }
   .mhm-body .rc-body {
-    padding: 10px 12px;
+    padding: 4px 10px;
   }
-  .mhm-body .rc-del {
-    top: 8px;
-    right: 8px;
-  }
+}
 
-  .mhm-empty {
-    padding: 28px 8px;
-    text-align: center;
+/* 사진·기록 페이지 번호를 콘텐츠 길이에 관계없이 동일한 바닥선에 배치한다.
+   태블릿(기록 1열)·모바일은 기존 자연스러운 세로 흐름을 유지한다. */
+@media (min-width: 901px) {
+  .mhm-body-paged {
+    display: flex;
+    flex-direction: column;
+    min-height: 600px;
+  }
+  .mhm-body-paged > .mhm-pager {
+    margin-top: auto;
+    padding-top: 14px;
+    flex: none;
+  }
+}
+
+/* 화면 높이가 낮은 노트북은 기존 카드 압축 규칙에 맞춰 높이도 축소한다. */
+@media (min-width: 901px) and (max-height: 780px) {
+  .mhm-body-paged { min-height: 460px; }
+}
+
+/* 추억 지도 (PC): 지도 + 오른쪽 장소 목록 */
+@media (min-width: 651px) {
+  .mm-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 12px;
+    align-items: start;
+  }
+  .mm-plist {
+    height: var(--mm-h);
+    overflow-y: auto;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+  }
+  .mm-plist h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--brown);
+  }
+  .mm-plist h3 span {
+    font-size: 12px;
+    font-weight: 500;
     color: var(--muted);
   }
-  .mhm-skel {
-    height: 240px;
-    border-radius: 8px;
-    background: rgba(245, 235, 221, 0.6);
+  .mm-plist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
   }
-
-  /* 추억 지도 탭 */
-  .mhm-map {
-    padding: 10px;
-    border: 2px solid var(--brown);
-    border-radius: 8px;
-    background: var(--cream);
-  }
-  .mhm-maphead {
+  .mm-plist button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin: 0 2px 8px;
+    gap: 10px;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
     color: var(--brown);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .mhm-maphead a {
-    font-size: 13px;
+  .mm-plist button:hover {
+    border-color: var(--line);
+    background: var(--cream);
+  }
+  .mm-plist-thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: var(--cream) center / cover no-repeat;
+  }
+  .mm-plist-text {
+    min-width: 0;
+    display: grid;
+  }
+  .mm-plist-text strong {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mm-plist-text small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+}
+
+@media (min-width: 651px) and (max-height: 660px) {
+  .mhm-img {
+    aspect-ratio: 4.4;
+  }
+  .mhm-body .rc-card {
+    height: 80px;
+  }
+}
+
+/* 미리보기 지도: 선택한 장소로 확대했을 때 위에 뜨는 버튼 */
+.mm-mapcol {
+  position: relative;
+  min-width: 0;
+}
+.mm-zoombar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  right: 10px;
+}
+.mm-zoombar button,
+.mm-zoombar a {
+  padding: 7px 12px;
+  border: 2px solid var(--brown);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(70, 48, 43, 0.2);
+}
+.mm-plist button.on {
+  border-color: var(--brown);
+  background: var(--cream);
+}
+
+/* ============================================================
+   추억 모바일: 탭 세 개 + 업로드 카메라를 한 줄로,
+   사진/기록 페이지 번호는 화면 아래 같은 위치에,
+   지도는 남은 높이에 맞춰 한 화면에서 표시한다.
+   다른 페이지나 PC 스타일에는 영향을 주지 않는다.
+   ============================================================ */
+@media (max-width: 650px) {
+  /* 상단바와 아래 고정 탭바를 제외한 영역만 사용한다. */
+  .content:has(> .mhm) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 60px - 80px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    padding: 12px 14px 8px;
+    overflow: hidden;
+  }
+  .mhm {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    margin-top: 0;
+  }
+  .mhm-bar {
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mhm-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 3px;
+  }
+  .mhm-tabs button {
+    min-width: 0;
+    gap: 3px;
+    height: 43px;
+    padding: 0 2px;
+    font-size: 11px;
+    letter-spacing: -0.035em;
+  }
+  .mhm-tabs button.on { height: 47px; }
+  .mhm-tabs svg { width: 17px; height: 17px; }
+  .mhm-actions {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding-bottom: 2px;
+  }
+  /* 기존 사진 전체 보기는 사진 영역 내부의 작은 링크로 이동. */
+  .mhm-actions .mhm-all { display: none; }
+  .mhm-cam {
+    width: 43px;
+    height: 43px;
+    border: 2px solid var(--brown);
+    border-radius: 8px 8px 0 0;
+    box-shadow: none;
+  }
+  .mhm-cam svg { width: 21px; height: 21px; }
+  .mhm-mobile-allbar {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    margin: 0 0 7px;
+  }
+  .mhm-mobile-allbar a {
+    color: var(--brown);
+    font-size: 11px;
     font-weight: 700;
+    text-decoration: none;
+  }
+  .mhm-mobile-allbar a:hover { text-decoration: underline; }
+
+  .mhm-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 10px;
+    overflow: hidden;
+  }
+  .mhm-body > .mhm-grid,
+  .mhm-body > .rc-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-content: start;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mhm-body-paged > .mhm-pager {
+    flex: none;
+    margin: auto 0 0;
+    padding: 10px 0 5px;
+  }
+  /* 페이지 수가 많아도 버튼이 너비 밖으로 흘러나가지 않는다. */
+  .mhm-pager {
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .mhm-pager button {
+    flex: 0 0 auto;
+    min-width: 32px;
+    height: 34px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  /* 카드 개수가 적을 때도 비정상적으로 길게 늘어나지 않는다. */
+  .mhm-grid { grid-auto-rows: max-content; }
+
+  /* 추억 지도는 380px 고정 높이 대신 남는 화면 높이를 전부 쓴다. */
+  .mhm--map .mhm-body,
+  .mhm--map .mhm-map,
+  .mhm--map .mm-mapbox,
+  .mhm--map .mm-mapcol,
+  .mhm--map .km-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+  }
+  .mhm--map .mhm-map {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 9px;
+  }
+  .mhm--map .mhm-maphead { flex: none; }
+  .mhm--map .mm-mapbox { display: flex; flex-direction: column; }
+  .mhm--map .mm-mapcol { display: flex; flex-direction: column; }
+  .mhm--map .km-wrap { display: flex; flex-direction: column; }
+  .mhm--map .km-map {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+  }
+}
+
+/* 극히 좁은 휴대폰은 탭 레이블이 잘리지 않도록 아이콘을 줄인다. */
+@media (max-width: 370px) {
+  .mhm-tabs button { font-size: 10px; gap: 2px; }
+  .mhm-tabs svg { width: 15px; height: 15px; }
+  .mhm-cam { width: 39px; }
+  .mhm-cam svg { width: 19px; height: 19px; }
+}
+
+/* PC는 기존 우측 상단 '전체 보기 / 사진 올리기' 위치를 유지. */
+@media (min-width: 651px) {
+  .mhm-mobile-allbar { display: none; }
+}
+
+
+/* ===========================================================
+   모바일 추억 갤러리: ARCHIVE 제목 + 상단 업로드 + 촘촘한 2열 갤러리
+   이전 모바일 페이지 번호 고정/추억 지도 레이아웃은 그대로 유지.
+   PC / 태블릿에는 적용하지 않는다.
+   =========================================================== */
+/* PC에서는 기존 화면처럼 페이지 상단 제목을 시각적으로 숨긴다. */
+.mhm-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 650px) {
+  .mhm { position: relative; }
+  .mhm-heading {
+    position: static;
+    display: flex;
+    width: auto;
+    height: auto;
+    margin: 0 0 21px;
+    padding: 2px 0 0;
+    flex-direction: column;
+    gap: 3px;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
     color: var(--brown);
   }
+  .mhm-eyebrow {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .23em;
+    line-height: 1.2;
+  }
+  .mhm-heading h1 {
+    margin: 0;
+    font-family: var(--font-display), inherit;
+    font-size: clamp(23px, 6vw, 28px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.15;
+  }
+  /* 행동 버튼을 탭 밖 오른쪽 상단으로 보내 참고 시안과 동일한 구조로. */
+  .mhm-bar { display: block; }
+  .mhm-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    gap: 5px;
+    padding: 0;
+  }
+  /* '전체 보기' 기능을 없애지 않고 헤더의 작은 텍스트 링크로 유지. */
+  .mhm-actions .mhm-all {
+    display: inline-flex;
+    height: 39px;
+    padding: 0 5px;
+    gap: 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 10px;
+  }
+  .mhm-actions .mhm-all svg { width: 13px; height: 13px; }
+  .mhm-mobile-allbar { display: none; }
+  .mhm-cam {
+    width: 43px;
+    height: 43px;
+    border: 0;
+    border-radius: 7px;
+  }
+  .mhm-cam svg { width: 21px; height: 21px; }
+  .mhm-tabs { width: 100%; gap: 3px; }
+  .mhm-tabs button { height: 43px; font-size: 12px; }
+  .mhm-tabs button.on { height: 47px; }
+  .mhm-body { padding-top: 12px; }
+  /* 사진 크기와 설명 공간을 줄여 레퍼런스처럼 여러 줄이 보이게 한다. */
+  .mhm-grid {
+    gap: 10px 10px;
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+  .mhm-card {
+    gap: 2px;
+    padding: 5px 5px 7px;
+    border-width: 1.5px;
+    border-radius: 6px;
+  }
+  .mhm-img {
+    aspect-ratio: 2.17;
+    margin-bottom: 2px;
+    border-radius: 3px;
+  }
+  .mhm-info { gap: 2px; }
+  .mhm-card strong {
+    padding: 0 1px;
+    font-size: 12px;
+    line-height: 1.24;
+  }
+  .mhm-card small {
+    padding: 0 1px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  /* 사진/기록의 페이지 번호는 기존처럼 하단 동일 위치에 유지한다. */
+  .mhm-body-paged > .mhm-pager { padding: 7px 0 2px; }
+}
+@media (max-width: 360px) {
+  .mhm-heading { margin-bottom: 18px; }
+  .mhm-actions .mhm-all { font-size: 9px; padding: 0 2px; }
+  .mhm-tabs button { font-size: 11px; }
+  .mhm-grid { gap: 7px; }
+  .mhm-card { padding: 4px 4px 6px; }
+  .mhm-card strong { font-size: 11px; }
+  .mhm-card small { font-size: 9px; }
+}
+
+
+/* ============================================================
+   사진 갤러리만 수정: 다른 탭/상단 버튼/본문 레이아웃은 유지.
+   모바일: 화면 안에 2열 x 4줄(8장) 배치, 페이지는 스크롤하지 않음.
+   PC: 4열 x 3줄(12장), 약속 페이지와 같은 최대 본문 폭 유지.
+   ============================================================ */
+@media (max-width: 650px) {
+  .mhm--photos .mhm-body > .mhm-grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 0;
+    align-content: stretch;
+    gap: clamp(5px, 1vh, 9px) 9px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .mhm--photos .mhm-card {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 5px 5px;
+  }
+  .mhm--photos .mhm-img {
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin-bottom: 1px;
+  }
+  .mhm--photos .mhm-info {
+    flex: none;
+    gap: 1px;
+    min-width: 0;
+  }
+  .mhm--photos .mhm-card strong {
+    font-size: clamp(10px, 2.9vw, 12px);
+    line-height: 1.2;
+  }
+  .mhm--photos .mhm-card small {
+    font-size: clamp(9px, 2.5vw, 10px);
+    line-height: 1.2;
+  }
+  .mhm--photos .mhm-body-paged > .mhm-pager {
+    margin-top: auto;
+    padding: 6px 0 2px;
+  }
+}
+@media (min-width: 901px) {
+  /* 기존 .content 최대 1280px / 좌우 36px 여백을 그대로 사용한다. */
+  .mhm--photos .mhm-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .mhm--photos .mhm-img {
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (min-width: 901px) and (max-height: 780px) {
+  /* 화면 높이가 낮은 노트북에서는 이미지가 페이지 아래로 밀리지 않게. */
+  .mhm--photos .mhm-img { aspect-ratio: 2.6 / 1; }
+}
+
+/* 모바일 전체 추억 소개 텍스트만 숨김 (PC에는 영향 없음) */
+@media (max-width: 650px) {
+  .am-head { display: none; }
 }

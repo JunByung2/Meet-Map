@@ -1,123 +1,44 @@
-/* 그룹을 열기 전 "내 그룹" 화면: 모여락 패널 스타일 */
+/* =========================================
+   기본 그룹 화면
+   ========================================= */
+
 .gp-calendar {
   margin-bottom: 24px;
 }
+
 .gp-calendar .panel-body {
   padding: 14px;
 }
+
 .gp-board {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 .gp-side {
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
 }
+
 .gp-solo .gp-side {
   max-width: 560px;
 }
 
-/* 큰 화면: 한 화면에 다 보이게. 왼쪽은 달력, 오른쪽은 그룹 목록(위, 스크롤) + 새 그룹 만들기(아래) */
-@media (min-width: 1181px) and (min-height: 740px) {
-  .gp-head {
-    margin-bottom: 12px;
-  }
-  .gp-head .page-sub {
-    display: none;
-  }
-  .gp-head .page-title {
-    font-size: 28px;
-    margin: 0;
-  }
-  .gp-head .eyebrow {
-    margin-bottom: 2px;
-  }
-  .gp-board {
-    display: grid;
-    grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
-    gap: 18px;
-    height: calc(100vh - 292px);
-    min-height: 560px;
-    align-items: stretch;
-  }
-  .gp-solo {
-    grid-template-columns: minmax(0, 560px);
-    height: auto;
-    min-height: 0;
-  }
-  .gp-calendar {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    margin-bottom: 0;
-  }
-  .gp-calendar .panel-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .gp-cal-frame {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-  }
-  .gp-side {
-    gap: 18px;
-    min-height: 0;
-  }
-  .gp-solo .gp-side {
-    height: auto;
-  }
-  .gp-groups {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0;
-    min-height: 150px;
-  }
-  .gp-groups .panel-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .gp-new {
-    flex: none;
-  }
-  .gp-new .panel-body {
-    padding: 12px 14px;
-  }
-  .gp-new .muted {
-    margin-bottom: 8px !important;
-    font-size: 12.5px;
-  }
-  .gp-new .field {
-    margin-bottom: 10px;
-    gap: 5px;
-  }
-  .gp-new .field .hint {
-    display: none;
-  }
-  .gp-new .input {
-    height: 40px;
-  }
-  .gp-new .meta {
-    margin-top: 8px !important;
-    font-size: 11.5px;
-  }
-}
+/* 그룹 목록 */
 .gp-groups,
 .gp-new {
   min-width: 0;
 }
+
 .gp-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .gp-row {
   display: flex;
   align-items: center;
@@ -130,41 +51,544 @@
   color: var(--brown);
   text-decoration: none;
 }
+
 .gp-row:hover {
   background: #efe0cb;
   box-shadow: 3px 3px 0 var(--brown);
   transform: translate(-1px, -1px);
 }
+
 .gp-row .avatar {
   border: 1.5px solid var(--brown);
   background: #ecdcc6;
 }
+
 .gp-row .link-arrow {
   color: var(--brown);
 }
+
 .gp-empty {
   padding: 18px;
   border: 2px dashed #b9a28f;
   border-radius: 6px;
   background: var(--paper);
 }
+
 .gp-new .btn.block {
   width: 100%;
 }
+
 .gp-new .field label {
   color: var(--brown);
   letter-spacing: 0.04em;
 }
+
 .gp-new .input {
   border: 1.5px solid var(--brown);
   background: var(--cream);
   border-radius: 6px;
 }
+
 .gp-new .input:focus {
   background: #fffdf8;
   outline: 2px solid var(--brown);
   outline-offset: 1px;
 }
+
 .gp-new .meta {
   color: var(--muted);
+}
+
+/* =========================================
+   PC 화면
+   ========================================= */
+
+@media (min-width: 1181px) and (min-height: 740px) {
+  .gp-head {
+    margin-bottom: 12px;
+  }
+
+  .gp-head .page-sub {
+    display: none;
+  }
+
+  .gp-head .page-title {
+    font-size: 28px;
+    margin: 0;
+  }
+
+  .gp-head .eyebrow {
+    margin-bottom: 2px;
+  }
+
+  .gp-board {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.75fr)
+      minmax(330px, 1fr);
+    gap: 18px;
+    height: calc(100vh - 292px);
+    min-height: 560px;
+    align-items: stretch;
+  }
+
+  .gp-solo {
+    grid-template-columns: minmax(0, 560px);
+    height: auto;
+    min-height: 0;
+  }
+
+  .gp-calendar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .gp-calendar .panel-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gp-cal-frame {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .gp-side {
+    gap: 18px;
+    min-height: 0;
+  }
+
+  .gp-solo .gp-side {
+    height: auto;
+  }
+
+  .gp-groups {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 150px;
+  }
+
+  .gp-groups .panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .gp-new {
+    flex: none;
+  }
+
+  .gp-new .panel-body {
+    padding: 12px 14px;
+  }
+
+  .gp-new .muted {
+    margin-bottom: 8px !important;
+    font-size: 12.5px;
+  }
+
+  .gp-new .field {
+    margin-bottom: 10px;
+    gap: 5px;
+  }
+
+  .gp-new .field .hint {
+    display: none;
+  }
+
+  .gp-new .input {
+    height: 40px;
+  }
+
+  .gp-new .meta {
+    margin-top: 8px !important;
+    font-size: 11.5px;
+  }
+}
+
+/* =========================================
+   모바일 화면
+   ========================================= */
+
+@media (max-width: 650px) {
+  .gp-head {
+    margin: 2px 0 16px;
+  }
+
+  .gp-head .eyebrow {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+
+  .gp-head .page-title {
+    font-size: 27px;
+    line-height: 1.25;
+  }
+
+  .gp-head .page-sub {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .gp-board {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  /* 달력 → 그룹 목록 → 새 그룹 */
+  .gp-calendar {
+    order: 1;
+    width: 100%;
+    flex: none;
+    margin: 0;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 9px;
+    background: var(--cream);
+  }
+
+  .gp-side {
+    display: contents;
+  }
+
+  .gp-groups {
+    order: 2;
+    width: 100%;
+    flex: none;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 9px;
+    background: var(--cream);
+  }
+
+  .gp-new {
+    order: 3;
+    width: 100%;
+    flex: none;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 9px;
+    background: var(--cream);
+  }
+
+  /* 패널 제목 */
+  .gp-groups .panel-head,
+  .gp-new .panel-head,
+  .gp-calendar .panel-head {
+    min-height: 64px;
+    padding: 9px 15px;
+  }
+
+  .gp-groups .panel-kicker,
+  .gp-new .panel-kicker,
+  .gp-calendar .panel-kicker {
+    font-size: 11px;
+  }
+
+  .gp-groups .panel-head h2,
+  .gp-new .panel-head h2,
+  .gp-calendar .panel-head h2 {
+    font-size: 19px;
+  }
+
+  /* 달력 */
+  .gp-calendar .panel-body {
+    padding: 12px 10px 14px;
+    overflow: visible;
+  }
+
+  .gp-cal-frame {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .gp-cal-frame [class*='wrap'] {
+    gap: 11px;
+  }
+
+  .gp-cal-frame [class*='monthLabel'] {
+    min-width: 102px;
+    font-size: 17px;
+  }
+
+  .gp-cal-frame [class*='nav'] {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1.5px solid var(--brown);
+    border-radius: 50%;
+    background: var(--cream);
+    font-size: 22px;
+  }
+
+  .gp-cal-frame [class*='grid'] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+  }
+
+  .gp-cal-frame [class*='dow'] {
+    padding: 5px 0;
+    font-size: 12px;
+  }
+
+  /* 날짜 칸 정사각형 */
+  .gp-cal-frame [class*='cell'] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    padding: 5px;
+    border: 1px solid #d7cbbb;
+    border-radius: 0;
+    background: #f8f2e9;
+    text-align: left;
+  }
+
+  .gp-cal-frame [class*='num'] {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .gp-cal-frame [class*='chip'] {
+    display: none;
+  }
+
+  .gp-cal-frame [class*='dots'] {
+    display: flex;
+    gap: 3px;
+    margin-top: auto;
+  }
+
+  .gp-cal-frame [class*='dots'] i {
+    width: 5px;
+    height: 5px;
+  }
+
+  .gp-cal-frame [class*='cell'][aria-pressed='true'] {
+    border-color: var(--brown);
+    background: var(--brown);
+    color: var(--cream);
+  }
+
+  .gp-cal-frame [class*='cell'][aria-pressed='true'] [class*='num'] {
+    color: var(--cream);
+  }
+
+  /* 그룹 목록 */
+  .gp-groups .panel-body {
+    padding: 12px;
+  }
+
+  .gp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .gp-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 86px;
+    padding: 12px;
+    border: 1.5px solid var(--brown);
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--brown);
+    text-decoration: none;
+    box-shadow: 2px 2px 0 rgba(70, 48, 43, 0.1);
+  }
+
+  .gp-row:hover {
+    background: #fffdf8;
+    box-shadow: 2px 2px 0 rgba(70, 48, 43, 0.1);
+    transform: none;
+    text-decoration: none;
+  }
+
+  .gp-row-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border: 1.5px solid var(--brown);
+    border-radius: 50%;
+    background: var(--sky);
+    color: var(--brown);
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  .gp-row-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .gp-row-kicker {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+  }
+
+  .gp-row-copy strong {
+    overflow: hidden;
+    color: var(--brown);
+    font-size: 16px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gp-row-description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .gp-row-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .gp-role {
+    padding: 2px 7px;
+    border: 1px solid #b9a99a;
+    border-radius: 999px;
+    background: #eee5d9;
+    color: var(--brown);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .gp-open {
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .gp-empty {
+    padding: 18px 14px;
+    border: 1.5px dashed #b9a28f;
+    border-radius: 7px;
+    background: var(--paper);
+  }
+
+  /* 새 그룹 만들기 */
+  .gp-new .panel-body {
+    padding: 13px;
+  }
+
+  .gp-new .muted {
+    margin-bottom: 12px !important;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .gp-new .field {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .gp-new .field label {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .gp-new .input {
+    min-height: 44px;
+    border: 1.5px solid var(--brown);
+    border-radius: 6px;
+    background: var(--paper);
+    font-size: 14px;
+  }
+
+  .gp-new .input:focus {
+    background: #fffdf8;
+    outline: 2px solid var(--brown);
+    outline-offset: 1px;
+  }
+
+  .gp-new .btn.block {
+    width: 100%;
+    min-height: 46px;
+    border: 1.5px solid var(--brown);
+    border-radius: 6px;
+    background: var(--brown);
+    color: var(--cream);
+    font-size: 14px;
+  }
+
+  .gp-new .meta {
+    margin-top: 10px !important;
+    font-size: 11px;
+  }
+}
+
+/* 아주 작은 휴대폰 */
+@media (max-width: 380px) {
+  .gp-cal-frame [class*='cell'] {
+    padding: 3px;
+  }
+
+  .gp-cal-frame [class*='num'] {
+    font-size: 12px;
+  }
+
+  .gp-row {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .gp-row-icon {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
+
+  .gp-row-copy strong {
+    font-size: 14px;
+  }
+}
+
+/* 모바일 그룹 목록: 상단의 중복 소개 문구만 숨긴다. PC는 유지. */
+@media (max-width: 650px) {
+  .gp-head {
+    display: none;
+  }
 }

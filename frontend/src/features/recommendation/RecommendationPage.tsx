@@ -16,6 +16,9 @@ import { usePlacePlan } from './usePlacePlan'
 import NearbyPlaces, { type PickedPlace } from './NearbyPlaces'
 import PickTray from './PickTray'
 import { saveVotePicks } from '@/lib/votePicks'
+import { api, watchApi } from '@/lib/api'
+import Avatar from '@/components/Avatar'
+import { LAST_GROUP_KEY } from '@/components/Sidebar'
 
 // 투표 후보로 담을 수 있는 최대 장소 수 (채팅 투표 항목 최대 개수와 같다)
 const MAX_PICKS = 6
@@ -50,6 +53,50 @@ function travelTime(minutes: number) {
   return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
 }
 
+/**
+ * 추천 화면에 처음 들어왔을 때는 이전 버전의 안내 페이지를 렌더링하지 않는다.
+ * 실제 그룹 데이터가 오기 전에도 현재 모바일 추천 화면과 동일한 외형을 표시한다.
+ */
+export function RecommendationEntryState({ error }: { error?: string }) {
+  return (
+    <div className={`${styles.page} ${layout.page} ${layout.entryState}`}>
+      <header className={layout.header}>
+        <nav className={`shell-header ${layout.mobileTopbar}`} aria-label="모여락 모바일 상단 메뉴">
+          <span className="group-mark" aria-hidden="true">모</span>
+          <Link className="brand" href="/groups" aria-label="모여락 그룹 홈으로">
+            <span>모여락</span>
+          </Link>
+          <div className={`header-right ${layout.mobileHeaderRight}`}>
+            <Link href="/groups" className={layout.entryHomeLink}>그룹 홈</Link>
+          </div>
+        </nav>
+        <div className={layout.headerCopy}>
+          <p className={layout.eyebrow}>MEETING PLACE · 약속 장소 정하기</p>
+          <h1>우리 어디서 만날까요?</h1>
+          <p className={styles.hint}>
+            각자의 이동시간을 살펴보고, 함께 만나기 좋은 장소를 골라요.
+          </p>
+        </div>
+      </header>
+      <div className={layout.summary}>
+        <span className={layout.mobileGroupIcon} aria-hidden="true">♧</span>
+        <div className={layout.groupCopy}>
+          <strong>약속 장소 정하기</strong>
+        </div>
+        {!error && <span className={layout.summaryBadge}>불러오는 중</span>}
+      </div>
+      <div className={layout.entryNotice} role={error ? 'alert' : 'status'}>
+        <p>{error || '그룹의 출발지 정보를 불러오고 있어요.'}</p>
+        {error && (
+          <p>
+            <Link href="/groups">내 그룹으로 돌아가기</Link>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function RecommendationPage() {
   const params = useSearchParams()
   const groupId = params.get('groupId') ?? ''
@@ -60,16 +107,7 @@ export default function RecommendationPage() {
       planId,
     )
   ) {
-    return (
-      <section className={styles.page}>
-        <h1>약속 장소 추천</h1>
-        <p>
-          그룹 채팅에서 ‘장소 선택’을 눌러 새 추천을 시작하거나, 채팅에 공유된
-          추천 링크를 열어 주세요.
-        </p>
-        <Link href="/groups">내 그룹으로 돌아가기</Link>
-      </section>
-    )
+    return <RecommendationEntryState error="추천 링크가 올바르지 않아요. 그룹 채팅에서 장소 선택을 다시 눌러 주세요." />
   }
   return (
     <DepartureEditor
@@ -97,17 +135,65 @@ function DepartureEditor({
     recommend,
   } = usePlacePlan(groupId, planId)
   const router = useRouter()
+  // 기존 모여락 공통 헤더에서 사용하는 계정/그룹 정보를 그대로 가져온다.
+  // 추천 화면 전용 상단바라 공통 사이드바와 하단 메뉴는 추가하지 않는다.
+  const [headerProfile, setHeaderProfile] = useState<{
+    nickname?: string
+    profile_image?: string | null
+  } | null>(null)
+  const [headerGroups, setHeaderGroups] = useState<{
+    id: number
+    name: string
+    icon?: string | null
+  }[]>([])
+  useEffect(() => {
+    const stopProfile = watchApi<{ nickname?: string; profile_image?: string | null }>(
+      '/auth/me', setHeaderProfile, () => setHeaderProfile(null),
+    )
+    const stopGroups = watchApi<{ id: number; name: string; icon?: string | null }[]>(
+      '/groups', setHeaderGroups, () => setHeaderGroups([]),
+    )
+    return () => { stopProfile(); stopGroups() }
+  }, [])
+  async function logoutFromRecommendation() {
+    try {
+      await api('/auth/logout', { method: 'POST' })
+    } finally {
+      try { localStorage.removeItem(LAST_GROUP_KEY) } catch { /* optional */ }
+      router.push('/login')
+    }
+  }
+  // 피그마 프로토타입의 모바일 카드 흐름만 별도로 적용한다.
+  // 기존 출발지 수정, 공유 지도, 장소 추천, 투표 로직은 공통으로 사용한다.
+  const [isMobile, setIsMobile] = useState(false)
+  const [mobileOriginOpen, setMobileOriginOpen] = useState(false)
+  const [mobileFriendsOpen, setMobileFriendsOpen] = useState(false)
+  const [mobileMapOpen, setMobileMapOpen] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 680px)')
+    const sync = () => setIsMobile(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+  useEffect(() => {
+    if (!mobileMapOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMapOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [mobileMapOpen])
   const [editingUserId, setEditingUserId] = useState<number | null>(null)
   const [keyword, setKeyword] = useState('')
   const [results, setResults] = useState<SearchPlace[]>([])
   const [selectedId, setSelectedId] = useState('')
   const mapSectionRef = useRef<HTMLElement>(null)
+  const originSectionRef = useRef<HTMLElement>(null)
   const selectRecommendation = (id: string) => {
     setSelectedId(`recommend-${id}`)
-    mapSectionRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
+    if (isMobile) setMobileMapOpen(true)
+    else mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const handlePlaceClick = useCallback(
     (place: MapPlace) => setSelectedId(place.id),
@@ -130,10 +216,8 @@ function DepartureEditor({
   }, [])
   const selectNearby = (id: string) => {
     setSelectedId(id)
-    mapSectionRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
+    if (isMobile) setMobileMapOpen(true)
+    else mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   // 투표 후보로 담은 장소
   const [picks, setPicks] = useState<PickedPlace[]>([])
@@ -253,6 +337,10 @@ function DepartureEditor({
     setMessage(
       `${editingMember?.nickname ?? '멤버'}님의 출발지를 저장했어요. 입력한 멤버들의 위치로 추천받을 수 있어요.`,
     )
+    if (isMobile) {
+      setMobileOriginOpen(false)
+      setMobileFriendsOpen(true)
+    }
   }
 
   const removeDeparture = async (targetUserId = editingMember?.user_id) => {
@@ -313,28 +401,61 @@ function DepartureEditor({
     setResults([])
     setSelectedId('')
     setMapView((value) => value + 1)
+    if (isMobile) setMobileMapOpen(true)
   }
 
-  if (!plan || !me)
-    return (
-      <section className={styles.page}>
-        <h1>약속 장소 추천</h1>
-        <p role={error ? 'alert' : 'status'}>
-          {error || '그룹과 출발지 정보를 불러오고 있어요.'}
-        </p>
-        {error && (
-          <p>
-            <Link href="/login">로그인하기</Link> ·{' '}
-            <Link href="/groups">내 그룹</Link>
-          </p>
-        )}
-      </section>
-    )
+  if (!plan || !me) {
+    return <RecommendationEntryState error={error || undefined} />
+  }
 
   return (
     <div className={`${styles.page} ${layout.page}`}>
       <header className={layout.header}>
-        <div>
+        {/* 실제 AppShell과 같은 전역 클래스/구조를 사용해 상단바 크기까지 공유한다. */}
+        <nav className={`shell-header ${layout.mobileTopbar}`} aria-label="모여락 모바일 상단 메뉴">
+          <details className={`group-switch-wrap ${layout.mobileGroupSwitch}`}>
+            <summary className={`group-switch ${layout.mobileGroupTrigger}`} aria-label="그룹 전환 메뉴">
+              <span className="group-mark">
+                {headerGroups.find(item => item.id === group.id)?.icon || group.name.slice(0, 1)}
+              </span>
+            </summary>
+            <div className={`group-menu ${layout.mobileGroupMenu}`}>
+              {headerGroups.map(item => (
+                <Link key={item.id} href={`/groups/${item.id}`}>
+                  {item.name}{item.id === group.id ? ' ✓' : ''}
+                </Link>
+              ))}
+              <Link href="/groups">내 그룹 모두 보기</Link>
+            </div>
+          </details>
+          <Link className="brand" href={`/groups/${group.id}`} aria-label="모여락 그룹 홈으로">
+            <span>모여락</span>
+          </Link>
+          <div className={`header-right ${layout.mobileHeaderRight}`}>
+            <Link href="/settings" className="header-user" aria-label="내 설정">
+              <Avatar
+                userId={me.id}
+                name={headerProfile?.nickname || me.nickname}
+                image={headerProfile?.profile_image}
+              />
+            </Link>
+            <button
+              type="button"
+              className="btn secondary sm header-logout"
+              aria-label="로그아웃"
+              onClick={() => void logoutFromRecommendation()}
+            >
+              <span className="header-logout-text">로그아웃</span>
+              <svg className="header-logout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+        <div className={layout.headerCopy}>
           <p className={layout.eyebrow}>MEETING PLACE · 약속 장소 정하기</p>
           <h1>우리 어디서 만날까요?</h1>
           <p className={styles.hint}>
@@ -346,14 +467,22 @@ function DepartureEditor({
         </Link>
       </header>
       <div className={layout.summary}>
-        <div>
+        <span className={layout.mobileGroupIcon} aria-hidden="true">♧</span>
+        <div className={layout.groupCopy}>
           <p className={layout.summaryKicker}>GROUP PLAN</p>
           <strong>{group.name}</strong>
-          <p className={styles.hint}>{me.nickname}님 · 함께 정하는 약속 장소</p>
+          <p className={`${styles.hint} ${layout.groupSubtitle}`}>{me.nickname}님 · 함께 정하는 약속 장소</p>
         </div>
-        <span className={layout.summaryBadge}>
-          {readyCount}/{group.members.length}명 출발지 입력
-        </span>
+        <div className={layout.summaryProgress}>
+          <div className={layout.progressDots} aria-hidden="true">
+            {group.members.map(member => (
+              <span key={member.user_id} className={member.ready ? layout.dotReady : ''} />
+            ))}
+          </div>
+          <span className={layout.summaryBadge}>
+            {readyCount}/{group.members.length}명 출발지 입력
+          </span>
+        </div>
       </div>
 
       <div className={layout.panel}>
@@ -362,13 +491,26 @@ function DepartureEditor({
             {error}
           </p>
         )}
-        <p className={styles.hint}>
+        <p className={`${styles.hint} ${layout.pollingHint}`}>
           {connected
             ? '3초마다 멤버 출발지와 추천 결과를 확인해요.'
             : '연결 확인 중 · 마지막으로 확인한 상태입니다.'}
         </p>
         <div className={layout.departureLayout}>
-          <section className={`${styles.search} ${layout.origin}`}>
+          <section ref={originSectionRef} data-open={mobileOriginOpen} className={`${styles.search} ${layout.origin}`}>
+            <button
+              className={layout.mobileOriginToggle}
+              type="button"
+              aria-expanded={mobileOriginOpen}
+              onClick={() => setMobileOriginOpen(value => !value)}
+            >
+              <span className={layout.mobileToggleIcon} aria-hidden="true">⌖</span>
+              <span className={layout.mobileToggleTitle}>{editingMember?.nickname ?? me.nickname} 출발지</span>
+              <span className={layout.mobileToggleAction}>{mobileOriginOpen ? '접기' : '멤버 변경'} {mobileOriginOpen ? '⌃' : '⌄'}</span>
+            </button>
+            <div className={layout.mobileSavedStatus}>
+              {editingDeparture ? `✓ ${editingDeparture.name}` : '아직 출발지를 입력하지 않았어요.'}
+            </div>
             <div className={layout.sectionHead}>
               <p className={layout.sectionKicker}>DEPARTURE</p>
               <h3>출발지를 알려 주세요</h3>
@@ -488,7 +630,17 @@ function DepartureEditor({
             </section>
           </section>
           <div className={layout.friendsAndMap}>
-            <section className={`${styles.membersSection} ${layout.friends}`}>
+            <section data-open={mobileFriendsOpen} className={`${styles.membersSection} ${layout.friends}`}>
+              <button
+                type="button"
+                className={layout.mobileFriendsToggle}
+                aria-expanded={mobileFriendsOpen}
+                onClick={() => setMobileFriendsOpen(value => !value)}
+              >
+                <span className={layout.mobileToggleIcon} aria-hidden="true">♧</span>
+                <strong>친구들 출발지</strong>
+                <span>{mobileFriendsOpen ? '접기 ⌃' : '전체 보기 ⌄'}</span>
+              </button>
               <div className={`${styles.heading} ${layout.sectionHead}`}>
                 <div>
                   <p className={layout.sectionKicker}>OUR DEPARTURES</p>
@@ -517,25 +669,40 @@ function DepartureEditor({
                         >
                           {index + 1}
                         </span>
-                        <p className={styles.memberName}>
+                        <p className={`${styles.memberName} ${layout.mobileMemberName}`}>
                           {member.nickname}
                           {isMe ? ' (나)' : ''}
                         </p>
                       </div>
-                      <p className={styles.memberDeparture}>
+                      <p className={`${styles.memberDeparture} ${layout.mobileMemberDeparture}`}>
                         {saved?.name ??
                           (member.ready
                             ? '출발지 정보를 불러오는 중'
                             : '출발지 입력 대기 중')}
                       </p>
                       {saved?.updated_by != null && (
-                        <p className={styles.hint}>
+                        <p className={`${styles.hint} ${layout.mobileMemberNote}`}>
                           {saved.updated_by === member.user_id
                             ? '본인이 입력'
                             : `${group.members.find((m) => m.user_id === saved.updated_by)?.nickname ?? '이전 그룹 멤버'}님이 대신 입력`}
                         </p>
                       )}
                       <div className={layout.memberActions}>
+                        <button
+                          type="button"
+                          className={layout.mobileEditMember}
+                          onClick={() => {
+                            setEditingUserId(member.user_id)
+                            setMobileOriginOpen(true)
+                            setMobileFriendsOpen(false)
+                            setKeyword('')
+                            setResults([])
+                            setMessage('')
+                            originSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          }}
+                        >
+                          {saved ? '수정' : '입력'}
+                        </button>
                         {saved && (
                           <button
                             type="button"
@@ -568,10 +735,29 @@ function DepartureEditor({
                 입력·수정·삭제할 수 있어요.
               </p>
             </section>
+            <div className={layout.mobileMapTeaser}>
+              <button type="button" onClick={() => setMobileMapOpen(true)}>
+                <span>▧ 지도에서 보기</span><span>›</span>
+              </button>
+              <p>
+                {memberPlaces.length > 0
+                  ? `${memberPlaces.length}명의 출발지를 지도에서 확인하세요.`
+                  : '출발지를 입력하면 친구들의 위치를 지도에서 확인할 수 있어요.'}
+              </p>
+            </div>
             <section
               ref={mapSectionRef}
-              className={`${styles.mapSection} ${layout.mapPanel}`}
+              role={isMobile && mobileMapOpen ? 'dialog' : undefined}
+              aria-modal={isMobile && mobileMapOpen ? true : undefined}
+              aria-label={isMobile && mobileMapOpen ? '멤버 출발지 지도' : undefined}
+              className={`${styles.mapSection} ${layout.mapPanel} ${mobileMapOpen ? layout.mapPanelOpen : ''}`}
             >
+              <button
+                type="button"
+                className={layout.mobileMapClose}
+                onClick={() => setMobileMapOpen(false)}
+                aria-label="지도 닫기"
+              >✕</button>
               <div
                 className={`${styles.mapHeader} ${layout.mapHeading} ${layout.sectionHead}`}
               >
@@ -591,14 +777,16 @@ function DepartureEditor({
                   전체 출발지 보기
                 </button>
               </div>
-              <StableKakaoMap
-                key={mapView}
-                places={mapPlaces}
-                selectedPlaceId={selectedId}
-                onPlaceClick={handlePlaceClick}
-                height="320px"
-                connectDepartures
-              />
+              {(!isMobile || mobileMapOpen) && (
+                <StableKakaoMap
+                  key={`${mapView}-${isMobile ? 'mobile' : 'desktop'}`}
+                  places={mapPlaces}
+                  selectedPlaceId={selectedId}
+                  onPlaceClick={handlePlaceClick}
+                  height={isMobile ? 'min(58dvh, 540px)' : '320px'}
+                  connectDepartures
+                />
+              )}
               <p className={styles.hint}>
                 멤버 출발지 {memberPlaces.length}곳이 지도에 표시돼요.
                 {selectedId.startsWith('recommend-') &&
@@ -668,7 +856,7 @@ function DepartureEditor({
             </section>
           </div>
         </div>
-        <section className={layout.recommendations}>
+        <section className={`${layout.recommendations} ${recommendations.length ? layout.hasRecommendations : ''}`}>
           <div className={`${styles.heading} ${layout.sectionHead}`}>
             <div>
               <p className={layout.sectionKicker}>RECOMMENDATIONS</p>
@@ -686,7 +874,7 @@ function DepartureEditor({
           </p>
           <button
             type="button"
-            className={`${styles.button} ${layout.primaryButton}`}
+            className={`${styles.button} ${layout.primaryButton} ${layout.desktopRecommendButton}`}
             style={{ marginTop: 16 }}
             disabled={
               !connected || !plan.can_recommend || saving || recommending
@@ -801,6 +989,23 @@ function DepartureEditor({
             onSend={sendPicksToChat}
           />
         </section>
+      </div>
+      <div className={layout.mobileBottomBar}>
+        <p role="status">
+          {recommending
+            ? '멤버별 이동시간을 계산하고 있어요.'
+            : plan.can_recommend
+              ? `출발지를 입력한 ${readyCount}명으로 계산해요.`
+              : `추천받으려면 출발지 ${Math.max(0, 2 - readyCount)}개가 더 필요해요.`}
+        </p>
+        <button
+          type="button"
+          className={`${styles.button} ${layout.primaryButton}`}
+          disabled={!connected || !plan.can_recommend || saving || recommending}
+          onClick={() => void recommend()}
+        >
+          ✧ {recommending ? '이동시간 비교 중…' : plan.result ? '약속 장소 다시 추천받기' : '약속 장소 추천받기'}
+        </button>
       </div>
     </div>
   )

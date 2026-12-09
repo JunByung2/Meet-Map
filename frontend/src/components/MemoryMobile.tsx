@@ -27,8 +27,8 @@ function readSavedTab(groupId: string): Tab | null {
   return null;
 }
 
-// 한 페이지에 보여 줄 개수: 모바일 사진 6장(2열 x 3줄) · PC 사진 12장(4열 x 3줄), 기록은 모바일 6개 · PC 8개(2열 x 4줄)
-const PHOTO_PAGE = { mobile: 6, wide: 12 };
+// 사진: 모바일 한 페이지 8장(2열 x 4줄), PC 12장(4열 x 3줄). 기록의 페이지 크기는 기존대로 유지.
+const PHOTO_PAGE = { mobile: 8, wide: 12 };
 const RECORD_PAGE = { mobile: RECORD_PAGE_SIZE, wide: 8 };
 
 /** 화면 폭이 651px 이상(PC·태블릿)인지. 서버 렌더링 때는 모바일로 가정한다 */
@@ -204,6 +204,12 @@ export default function MemoryMobile({
   const recPageNow = Math.min(recPage, recPages);
   const recShown = recList.slice((recPageNow - 1) * recSize, recPageNow * recSize);
 
+  // 사진·기록의 카드 수와 관계없이 페이지 이동 버튼을 같은 높이에 둔다.
+  // 페이지 번호가 없는 빈 화면/한 페이지짜리 목록에는 여백을 만들지 않는다.
+  const hasPager =
+    (tab === "photos" && photosReady && totalPages > 1) ||
+    (tab === "records" && records !== null && recPages > 1);
+
   async function removeRecord(r: MeetingRecord) {
     if (!window.confirm(`'${r.title}' 기록을 삭제할까요?\n모든 팀원에게서 지워져요. 약속과 사진은 그대로 남아요.`)) return;
     setRecError("");
@@ -216,8 +222,10 @@ export default function MemoryMobile({
   }
 
   return (
-    <div className="mhm">
-      <h1 className="mhm-sr">우리의 추억</h1>
+    <div className={`mhm${tab === "map" ? " mhm--map" : tab === "photos" ? " mhm--photos" : ""}`}>
+      <div className="mhm-heading">
+        <h1>우리의 추억</h1>
+      </div>
       <div className="mhm-bar">
         <div className="mhm-tabs" role="tablist" aria-label="추억 보기">
           {TABS.map((t) => (
@@ -248,7 +256,7 @@ export default function MemoryMobile({
         </div>
       </div>
 
-      <div className="mhm-body">
+      <div className={`mhm-body${hasPager ? " mhm-body-paged" : ""}`}>
         {error && <div className="error">{error}</div>}
         {tab === "map" ? (
           <section className="mhm-map">
@@ -256,7 +264,7 @@ export default function MemoryMobile({
               <strong>함께 다녀온 곳</strong>
               <Link href={`/groups/${groupId}/map?view=memory`}>크게 보기 →</Link>
             </div>
-            <MemoryMapPreview groupId={groupId} withList={wide} height={wide ? "clamp(280px, calc(100vh - 330px), 760px)" : "380px"} />
+            <MemoryMapPreview groupId={groupId} withList={wide} height={wide ? "clamp(280px, calc(100vh - 330px), 760px)" : "100%"} />
           </section>
         ) : tab === "photos" && !photosReady ? (
           <div className="mhm-skel" aria-busy="true" />
@@ -304,6 +312,9 @@ export default function MemoryMobile({
           )
         ) : (
           <>
+            <div className="mhm-mobile-allbar">
+              <Link href={`/groups/${groupId}/photos`} aria-label="사진 전체 보기">전체 보기 →</Link>
+            </div>
             <Cards cards={shown} empty="아직 올린 사진이 없어요." />
             <Pager page={page} pages={totalPages} onPage={setPage} />
           </>

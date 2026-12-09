@@ -25,8 +25,8 @@
   --radius-sm: 4px;
   --radius-pill: 100px;
 
-  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: var(--font-dohyeon), "Do Hyeon", var(--font);
+  --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: var(--font-dohyeon), 'Do Hyeon', var(--font);
 }
 
 * {
@@ -696,7 +696,7 @@ p {
   .app-shell select {
     font-size: 16px;
   }
-  .app-shell[data-layout="chat"] {
+  .app-shell[data-layout='chat'] {
     position: fixed;
     inset: auto 0;
     top: var(--chat-viewport-top, 0px);
@@ -712,20 +712,20 @@ p {
     );
     background-size: 8px 8px;
   }
-  .app-shell[data-layout="chat"] > .shell-header {
+  .app-shell[data-layout='chat'] > .shell-header {
     flex: none;
     position: static;
     padding-left: 12px;
     padding-right: 12px;
   }
-  .app-shell[data-layout="chat"] > .shell-body {
+  .app-shell[data-layout='chat'] > .shell-body {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
   }
-  .app-shell[data-layout="chat"] .content {
+  .app-shell[data-layout='chat'] .content {
     order: 0;
     flex: 1;
     display: flex;
@@ -738,15 +738,15 @@ p {
     padding: 8px 10px;
     overflow: hidden;
   }
-  .app-shell[data-layout="chat"] .sidebar {
+  .app-shell[data-layout='chat'] .sidebar {
     order: 1;
     flex: none;
     position: static;
     width: 100%;
     min-width: 0;
   }
-  .app-shell[data-layout="chat"][data-keyboard="open"] > .shell-header,
-  .app-shell[data-layout="chat"][data-keyboard="open"] .sidebar {
+  .app-shell[data-layout='chat'][data-keyboard='open'] > .shell-header,
+  .app-shell[data-layout='chat'][data-keyboard='open'] .sidebar {
     display: none;
   }
 }
@@ -1209,7 +1209,7 @@ h3,
 
 /* 충분히 넓고 높은 PC에서만 화면 한 장으로 구성 */
 @media (min-width: 1181px) and (min-height: 740px) {
-  .app-shell[data-layout="dashboard"] {
+  .app-shell[data-layout='dashboard'] {
     height: 100dvh;
     min-height: 0;
     display: flex;
@@ -1217,13 +1217,13 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout="dashboard"] > .shell-header {
+  .app-shell[data-layout='dashboard'] > .shell-header {
     position: relative;
     flex: 0 0 72px;
     height: 72px;
   }
 
-  .app-shell[data-layout="dashboard"] > .shell-body {
+  .app-shell[data-layout='dashboard'] > .shell-body {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -1231,16 +1231,16 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout="dashboard"] .sidebar {
+  .app-shell[data-layout='dashboard'] .sidebar {
     position: relative;
     flex: 0 0 auto;
   }
 
-  .app-shell[data-layout="dashboard"] .sidebar .nav {
+  .app-shell[data-layout='dashboard'] .sidebar .nav {
     flex-wrap: nowrap;
   }
 
-  .app-shell[data-layout="dashboard"] .content {
+  .app-shell[data-layout='dashboard'] .content {
     flex: 1;
     min-height: 0;
     min-width: 0;
@@ -1255,17 +1255,17 @@ h3,
     overflow: hidden;
   }
 
-  .app-shell[data-layout="dashboard"] .content > .error {
+  .app-shell[data-layout='dashboard'] .content > .error {
     flex: none;
     max-height: 70px;
     overflow-y: auto;
   }
 
-  .app-shell[data-layout="dashboard"] .home-manage {
+  .app-shell[data-layout='dashboard'] .home-manage {
     flex: none;
   }
 
-  .app-shell[data-layout="dashboard"] .home-manage-body {
+  .app-shell[data-layout='dashboard'] .home-manage-body {
     position: absolute;
     bottom: calc(100% + 8px);
     left: 0;
@@ -1281,29 +1281,29 @@ h3,
 }
 /* GROUP CHAT: 데스크톱은 화면 한 장, 대화/우측 패널에서만 스크롤 */
 @media (min-width: 1051px) {
-  .app-shell[data-layout="chat"] {
+  .app-shell[data-layout='chat'] {
     height: 100dvh;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .app-shell[data-layout="chat"] > .shell-header {
+  .app-shell[data-layout='chat'] > .shell-header {
     position: relative;
     flex: 0 0 72px;
     height: 72px;
   }
-  .app-shell[data-layout="chat"] > .shell-body {
+  .app-shell[data-layout='chat'] > .shell-body {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .app-shell[data-layout="chat"] .sidebar {
+  .app-shell[data-layout='chat'] .sidebar {
     flex: 0 0 auto;
   }
-  .app-shell[data-layout="chat"] .content {
+  .app-shell[data-layout='chat'] .content {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -1418,14 +1418,12 @@ h3,
   font-synthesis: none;
 }
 
-<<<<<<< HEAD
+/* 모바일: 지도의 설명 헤더를 접고, 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 */
 @media (max-width: 650px) {
   .map-hide-mobile {
     display: none;
   }
-=======
-/* 모바일: 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 (가운데 로고 숨김) */
-@media (max-width: 650px) {
+
   .shell-header .brand {
     display: none;
   }
@@ -1448,5 +1446,60 @@ h3,
   .group-switch-wrap.is-filter .group-switch > svg {
     display: block;
   }
->>>>>>> team/main
+}
+
+/* PC 지도도 약속 페이지와 같은 콘텐츠 폭(1208px)으로 가운데 정렬한다.
+   1280px 컨테이너 - 좌우 36px 여백 = 1208px. 모바일 화면은 변경하지 않는다. */
+@media (min-width: 961px) {
+  .content:has(.meeting-spot-desktop),
+  .content:has(.transit-map-desktop) {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 20px 36px 18px;
+  }
+}
+
+/* 지도 화면의 상단 네비게이션 높이를 그룹 홈·채팅과 같은 72px로 통일한다.
+   지도 페이지 밖에는 영향이 없도록 AppShell의 map 레이아웃에만 적용. */
+@media (min-width: 1051px) {
+  .app-shell[data-layout='map'] > .shell-header {
+    height: 72px;
+    min-height: 72px;
+  }
+  .app-shell[data-layout='map'] > .shell-body {
+    min-height: calc(100dvh - 72px);
+  }
+}
+/* 두 지도 탭 모두 자체 좌측 패널에서 전환하므로, 데스크톱에서만 중복 상단 탭을 감춘다. */
+@media (min-width: 651px) {
+  .map-transit-top {
+    display: none !important;
+  }
+}
+
+/* PC의 추억·그룹 설정 등 일반 페이지도 다른 탭과 같은 헤더 높이로 통일.
+   AppShell의 page 레이아웃에만 적용하고 모바일 헤더는 그대로 둔다. */
+@media (min-width: 1051px) {
+  .app-shell[data-layout='page'] > .shell-header {
+    height: 72px;
+    min-height: 72px;
+  }
+  .app-shell[data-layout='page'] > .shell-body {
+    min-height: calc(100dvh - 72px);
+  }
+}
+/* 모바일 상단 모여락 로고 복구 */
+@media (max-width: 650px) {
+  .shell-header .brand {
+    display: flex;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .shell-header .brand-dots {
+    display: none;
+  }
 }

@@ -23,12 +23,14 @@ export default function AppShell({
   active,
   children,
   dashboard = false,
+  mapPage = false,
   groupFilter,
 }: {
   group?: ShellGroup;
   active?: ActiveMenu;
   children: React.ReactNode;
   dashboard?: boolean;
+  mapPage?: boolean;
   /** 그룹을 열지 않은 목록 화면(예: 약속)에서 상단 그룹 메뉴를 "팀 필터"로 쓴다 */
   groupFilter?: {
     selectedId: number | null;
@@ -117,7 +119,7 @@ export default function AppShell({
       ref={shellRef}
       className="app-shell"
       data-layout={
-        active === "chat" ? "chat" : dashboard ? "dashboard" : "page"
+        active === "chat" ? "chat" : dashboard ? "dashboard" : mapPage ? "map" : "page"
       }
     >
       <header className="shell-header">

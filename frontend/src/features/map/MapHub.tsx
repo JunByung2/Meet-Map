@@ -106,6 +106,7 @@ function MapContext({
   return (
     <AppShell
       group={group}
+      mapPage
       active={group && memory ? 'memories' : group ? 'map' : undefined}
     >
       {loading ? (
@@ -126,50 +127,7 @@ function MapContext({
         </section>
       ) : (
         <>
-          {memory && group ? (
-            <MemoryTabs
-              groupId={group.id}
-              current="map"
-            />
-          ) : (
-            <>
-              <div className={`page-head ${meetings ? 'map-hide-mobile' : ''}`}>
-                <div>
-                  <p className="eyebrow">
-                    {group ? group.name : '어디서든 편리하게'}
-                  </p>
-                  <p className="page-sub">
-                    {meetings
-                      ? '내 그룹들의 약속 장소를 한눈에 봐요. 그룹마다 마커 색이 달라요.'
-                      : '출발지와 목적지를 정하고 교통 경로를 확인해요.'}
-                  </p>
-                </div>
-              </div>
-              <div
-                className={`btn-row ${meetings ? 'map-hide-mobile' : ''}`}
-                role="tablist"
-                aria-label="지도 보기"
-                style={{ display: 'flex', gap: 8, marginBottom: 16 }}
-              >
-                <Link
-                  role="tab"
-                  aria-selected={meetings}
-                  href={`${tabBase}view=meetings`}
-                  className={`btn sm ${meetings ? '' : 'secondary'}`}
-                >
-                  약속 장소
-                </Link>
-                <Link
-                  role="tab"
-                  aria-selected={!meetings}
-                  href={`${tabBase}view=transit`}
-                  className={`btn sm ${meetings ? 'secondary' : ''}`}
-                >
-                  교통 경로
-                </Link>
-              </div>
-            </>
-          )}
+          {memory && group && <MemoryTabs groupId={group.id} current="map" />}
           {memory && group ? (
             <MemoryMap
               key={`${group.id}-${batch ?? ''}`}
@@ -183,7 +141,7 @@ function MapContext({
               transitHref={`${tabBase}view=transit`}
             />
           ) : (
-            <TransitPage embedded />
+            <TransitPage embedded meetingsHref={`${tabBase}view=meetings`} />
           )}
         </>
       )}

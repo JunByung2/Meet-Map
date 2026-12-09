@@ -257,16 +257,19 @@
   font-size: 13px;
 }
 .cards {
-  display: grid;
-  flex: 1;
-  grid-auto-flow: column;
-  grid-auto-columns: 84%;
-  align-content: start;
-  gap: 7px;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-content: stretch;
+  gap: 9px;
   min-height: 0;
-  padding-bottom: 4px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
+  padding: 2px 2px 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
 }
 .card {
   display: grid;
@@ -282,7 +285,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  scroll-snap-align: start;
 }
 .cardOn {
   border: 2px solid var(--brown);
@@ -358,4 +360,468 @@
 }
 .ctaOff {
   opacity: 0.5;
+}
+
+/* ================================================================
+ * 그룹 지도 PC: 첫 시안의 왼쪽 장소 패널 + 오른쪽 지도 + 하단 선택 카드
+ * 실제 카카오 지도/마커 및 기존 약속 동작은 MeetingPlacesMap.tsx를 그대로 사용한다.
+ * 모바일(650px 이하)은 기존 지도+바텀시트를 계속 사용한다.
+ * ================================================================ */
+.desktopLayout {
+  display: grid;
+  grid-template-columns: clamp(330px, 26vw, 390px) minmax(0, 1fr);
+  width: 100%;
+  height: clamp(540px, calc(100dvh - 174px), 980px);
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--brown);
+  border-radius: 9px;
+  background: #f4eade;
+  color: var(--brown);
+  box-shadow: 0 4px 14px rgba(70, 48, 43, 0.06);
+}
+
+.desktopPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 2px solid var(--brown);
+  background: #f5eade;
+}
+
+.desktopPanelTop {
+  flex: none;
+  padding: 25px 19px 8px;
+}
+.kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+}
+.desktopTitle {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.desktopIntro {
+  margin: 9px 0 0;
+  color: #746057;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.viewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 13px;
+}
+.viewTabCurrent,
+.viewTabLink {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 1px solid var(--brown);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.viewTabCurrent {
+  background: var(--brown);
+  color: #fff7ef;
+}
+.viewTabLink {
+  background: transparent;
+  color: var(--brown);
+}
+.viewTabLink:hover {
+  background: #e7d8c7;
+  color: var(--brown);
+  text-decoration: none;
+}
+.desktopLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 76px;
+  margin: 0 0 13px;
+  overflow-y: auto;
+}
+.desktopLegend .chip {
+  min-height: 29px;
+  gap: 6px;
+  padding: 3px 9px;
+  border-width: 1px;
+  border-radius: 17px;
+  background: #fdf6ed;
+  font-size: 11px;
+}
+.desktopLegend .dot { width: 9px; height: 9px; }
+.desktopLegend .count { font-size: 10px; }
+.desktopSearch {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1.5px solid var(--brown);
+  border-radius: 6px;
+  background: #fffaf3;
+}
+.desktopSearch svg { flex: none; }
+.desktopSearch input {
+  min-width: 0;
+  flex: 1;
+  padding: 7px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--brown);
+  font: inherit;
+  font-size: 13px;
+}
+.desktopSearch input::placeholder { color: #9b8b83; }
+.desktopSearch:focus-within { outline: 2px solid #a8c8c8; outline-offset: 2px; }
+.desktopListHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 9px;
+}
+.desktopListHeading strong { font-size: 13px; }
+.desktopListHeading span { flex: none; color: #8d7b72; font-size: 10px; }
+.desktopSegment {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.desktopSegment button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #b4a092;
+  border-radius: 5px;
+  background: #fffaf3;
+  color: var(--brown);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.desktopSegment .desktopSegmentOn {
+  border-color: var(--brown);
+  background: #a8c8c8;
+}
+.desktopCards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 6px 19px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.desktopCard {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+  min-height: 78px;
+  border: 1px solid #d9d0c6;
+  border-radius: 6px;
+  background: #fffaf3;
+  transition: background 120ms ease, border 120ms ease;
+}
+.desktopCardActive {
+  border: 2px solid var(--brown);
+  background: #a9c8c8;
+}
+.desktopCardButton {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 3px 10px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--brown);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desktopCardButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.desktopCardButton:focus-visible { outline: 2px solid #2d7776; outline-offset: -3px; }
+.desktopPin {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  color: white;
+  transform: rotate(-45deg);
+}
+.desktopPin > span {
+  transform: rotate(45deg);
+  font-size: 11px;
+  font-weight: 800;
+}
+.desktopCardInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.desktopCardInfo strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desktopCardInfo small {
+  overflow: hidden;
+  color: #715f58;
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desktopDDay {
+  flex: none;
+  align-self: center;
+  padding: 0 4px;
+  color: #408779;
+  font-size: 10px;
+  font-weight: 800;
+}
+.desktopCardLink {
+  display: inline-flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  padding: 0 9px;
+  border-left: 1px solid rgba(70, 48, 43, .15);
+  color: var(--brown);
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.desktopCardLink:hover { background: rgba(70, 48, 43, .08); color: var(--brown); text-decoration: none; }
+.desktopEmpty {
+  margin: 0;
+  padding: 22px 5px;
+  color: #705c53;
+  font-size: 13px;
+  text-align: center;
+}
+.desktopPanelBottom {
+  flex: none;
+  padding: 0 12px 14px;
+}
+.desktopPanelBottom nav { margin-top: 6px !important; }
+
+.desktopMapArea {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #dbd4c5;
+}
+.desktopMapSurface,
+.desktopMapSurface > div,
+.desktopMapSurface > div > div {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.desktopMapSurface > div > div {
+  border: 0;
+  border-radius: 0;
+}
+.desktopMapEmpty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 30px;
+  color: #725d54;
+  text-align: center;
+}
+.desktopSelectedCard {
+  position: absolute;
+  z-index: 3;
+  bottom: 20px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(640px, calc(100% - 36px));
+  min-height: 102px;
+  padding: 16px 19px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: #fff9f0;
+  box-shadow: 0 8px 25px rgba(45, 33, 27, .15);
+  transform: translateX(-50%);
+}
+.desktopSelectedText { min-width: 0; }
+.desktopSelectedBadge {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #a8c8c8;
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 850;
+}
+.desktopSelectedText h2 {
+  overflow: hidden;
+  margin: 0 0 5px;
+  color: var(--brown);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desktopSelectedText p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #735f55;
+  font-size: 12px;
+}
+.desktopSelectedAction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: var(--brown);
+  color: #fff7ed;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.desktopSelectedAction:hover {
+  background: #62453b;
+  color: #fff7ed;
+  text-decoration: none;
+}
+
+@media (max-width: 1050px) and (min-width: 651px) {
+  .desktopLayout { grid-template-columns: 315px minmax(0, 1fr); }
+  .desktopPanelTop { padding: 17px 14px 6px; }
+  .desktopCards { padding: 6px 14px 10px; }
+  .desktopCardLink { padding: 0 5px; font-size: 9px; }
+  .desktopCardButton { gap: 8px; padding-left: 8px; }
+  .desktopSelectedCard { padding: 12px; gap: 10px; }
+  .desktopSelectedText h2 { font-size: 18px; }
+  .desktopSelectedAction { padding: 0 10px; font-size: 12px; }
+}
+
+@media (max-width: 650px) {
+  .desktopLayout { display: none; } /* JSX는 기존 모바일 바텀시트를 출력한다. */
+
+  /* 지도와 아래 패널을 반반에 가깝게 나눠 한 화면에서 더 안정적으로 보이게 한다. */
+  .stage {
+    display: grid;
+    grid-template-rows: minmax(0, 54%) minmax(0, 46%);
+    height: calc(100dvh - 154px);
+    min-height: 560px;
+    overflow: hidden;
+  }
+  .stageMap {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
+  .sheet {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 12px;
+    gap: 10px;
+    border-top: 2px solid var(--brown);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sheetHead h1 { font-size: clamp(20px, 5.5vw, 24px); }
+  .searchBox { height: 46px; }
+  .cards {
+    width: 100%;
+    min-height: 0;
+    padding: 1px 1px 6px;
+    gap: 8px;
+  }
+  .card {
+    flex: none;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    width: 100%;
+    min-height: 68px;
+    gap: 10px;
+    padding: 11px 9px;
+    border: 1.5px solid #ddcec0;
+    border-radius: 7px;
+    background: #fffaf3;
+    line-height: 1.35;
+  }
+  .cardOn { border: 2px solid var(--brown); background: #a8c8c8; }
+  .cardText b,
+  .cardText small {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .cardText b { font-size: 13px; }
+  .cardText small { font-size: 11px; line-height: 1.45; }
+  .card strong { max-width: 58px; font-size: 10px; text-align: right; }
+  .cta {
+    flex: none;
+    min-height: 46px;
+    margin-top: 1px;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: center;
+  }
+}
+@media (max-width: 380px) {
+  .stage { height: calc(100dvh - 146px); min-height: 520px; }
+  .sheet { padding: 10px; }
+  .card { gap: 7px; padding: 9px 7px; }
+  .card strong { max-width: 50px; }
 }

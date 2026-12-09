@@ -426,6 +426,110 @@ export default function GroupSettingsPage() {
             min-height: auto;
           }
         }
+
+        /* 모바일 그룹 설정: 메뉴·상세를 한 화면에 배치한다.
+           설정 내용이 길면 상세 카드 내부만 스크롤한다. */
+        @media (max-width: 650px) {
+          .settings-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: calc(100dvh - 176px - env(safe-area-inset-bottom, 0px));
+            min-height: 0;
+            max-width: 100%;
+            overflow: hidden;
+          }
+          .settings-nav-card {
+            flex: none;
+            padding: 12px;
+            gap: 6px;
+            border-radius: 9px;
+          }
+          .nav-eyebrow { display: none; }
+          .nav-title-row {
+            padding: 0 2px;
+            margin-bottom: 9px;
+          }
+          .nav-title {
+            font-size: 19px;
+            line-height: 1.2;
+          }
+          .nav-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+          }
+          .nav-btn {
+            min-width: 0;
+            min-height: 38px;
+            justify-content: center;
+            padding: 8px 3px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.2;
+            white-space: nowrap;
+          }
+          .nav-btn.active { border-color: var(--brown); }
+          .nav-btn:last-child { border-bottom: 1px solid var(--line); }
+          .nav-btn:last-child.active { border-bottom-color: var(--brown); }
+          .nav-chevron { display: none; }
+          .settings-nav-card > div:last-child {
+            padding: 6px 2px 0 !important;
+          }
+          .settings-main-card {
+            flex: 1 1 0;
+            min-height: 0;
+            max-height: 100%;
+            overflow: hidden;
+            border-radius: 9px;
+          }
+          .panel-header {
+            flex: none;
+            padding: 10px 14px;
+          }
+          .panel-eyebrow { display: none; }
+          .panel-title { font-size: 16px; }
+          .panel-body {
+            flex: 1 1 0;
+            min-height: 0;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+          }
+          .info-grid {
+            grid-template-columns: 58px minmax(0, 1fr);
+            gap: 12px;
+          }
+          .group-badge-circle {
+            width: 58px;
+            height: 58px;
+            font-size: 22px;
+          }
+          .info-grid > div:last-child > div:first-child {
+            margin-bottom: 10px !important;
+          }
+          .panel-body .field {
+            margin-bottom: 10px !important;
+          }
+          .brown-input {
+            height: 38px;
+            padding: 0 10px;
+            font-size: 16px;
+          }
+          .char-count { bottom: 9px; }
+          .brown-btn { height: 36px; }
+          .panel-footer {
+            flex: none;
+            margin-top: 10px;
+          }
+        }
       `}</style>
 
       <div className="settings-layout">

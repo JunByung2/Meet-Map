@@ -40,7 +40,16 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} ${doHyeon.variable}`}>
+    <html lang="ko" className={`${notoSansKr.variable} ${doHyeon.variable}`} suppressHydrationWarning>
+      <head>
+        {/* 앱(홈 화면)으로 열었거나 로그인했던 기기면, 로그인 확인이 끝날 때까지 안내 첫 화면을 숨겨서 그룹홈으로 바로 가게 해요 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(location.pathname==='/'&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||localStorage.getItem('moyeorak-authed')==='1'))document.documentElement.setAttribute('data-hold','1')}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         <RegisterServiceWorker />
         <ScrollTopOnRoute />

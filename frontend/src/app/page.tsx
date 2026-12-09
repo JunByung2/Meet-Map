@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { api } from '@/lib/api'
+import InstallCard from '@/components/InstallCard'
 import css from './landing.module.css'
 
 const FEATURES = [
@@ -34,18 +35,32 @@ export default function Home() {
 
   useEffect(() => {
     let active = true
+    const root = document.documentElement
+    const reveal = () => root.removeAttribute('data-hold')
+    // 서버가 느려도 안내 화면이 영영 안 뜨는 일이 없게 몇 초 뒤엔 보여줘요
+    const timer = window.setTimeout(reveal, 4000)
     api('/auth/me')
       .then(() => {
+        try {
+          localStorage.setItem('moyeorak-authed', '1')
+        } catch {}
         if (active) router.replace('/groups')
       })
-      .catch(() => {})
+      .catch(() => {
+        try {
+          localStorage.removeItem('moyeorak-authed')
+        } catch {}
+        if (active) reveal()
+      })
     return () => {
       active = false
+      window.clearTimeout(timer)
+      reveal()
     }
   }, [router])
 
   return (
-    <div className={css.page}>
+    <div className={css.page} data-landing>
       <header className={css.top}>
         <Link href="/" className={css.brand}>
           <i />
@@ -75,6 +90,7 @@ export default function Home() {
               친구들과의 약속을 한곳에서. 날짜를 맞추고, 만나는 길을 함께
               확인하고, 그날의 사진까지 지도에 남겨요.
             </p>
+            <InstallCard place="top" />
             <div className={css.cta}>
               <Link href="/login" className="btn">
                 시작하기
@@ -83,6 +99,7 @@ export default function Home() {
                 처음이에요
               </Link>
             </div>
+            <InstallCard place="bottom" />
           </div>
 
           <div className={css.demo} aria-label="모여락 화면 미리보기">

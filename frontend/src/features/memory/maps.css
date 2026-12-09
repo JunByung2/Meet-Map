@@ -595,9 +595,16 @@
     box-sizing: border-box;
     font-size: 17px !important;
   }
+  /* components/maps.css 의 .mm-filter { align-items: center } 가 나중에 불러와져도 칩이 가운데로 모이지 않도록 */
+  .mm-filter {
+    align-items: stretch !important;
+  }
   .mm-chips {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-start !important;
+    align-self: stretch !important;
+    width: 100%;
     gap: 8px;
     min-width: 0;
     max-width: 100%;

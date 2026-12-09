@@ -1418,14 +1418,11 @@ h3,
   font-synthesis: none;
 }
 
-<<<<<<< HEAD
+/* 모바일: 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 (가운데 로고 숨김) */
 @media (max-width: 650px) {
   .map-hide-mobile {
     display: none;
   }
-=======
-/* 모바일: 위쪽 갈색 바에는 그룹 아바타와 내 프로필만 (가운데 로고 숨김) */
-@media (max-width: 650px) {
   .shell-header .brand {
     display: none;
   }
@@ -1448,5 +1445,9 @@ h3,
   .group-switch-wrap.is-filter .group-switch > svg {
     display: block;
   }
->>>>>>> team/main
+}
+
+/* 첫 화면(안내): 로그인 확인이 끝나기 전에는 숨겨요 (앱으로 열 때 깜빡이지 않게) */
+html[data-hold] [data-landing] {
+  visibility: hidden;
 }

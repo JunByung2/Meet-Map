@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import PhotoLightbox from '@/components/PhotoLightbox'
 import PhotoMap, { type PhotoPin } from './PhotoMap'
 import PhotoCollage from './PhotoCollage'
@@ -116,6 +115,10 @@ export default function MemoryMap({
   const [search, setSearch] = useState('')
   const [region, setRegion] = useState('전체')
   const [selectedKey, setSelectedKey] = useState('')
+  // 장소를 눌러 확대할 때마다 이전 선택을 쌓아 두고, "← 이전"으로 한 단계씩 돌아가요
+  const [depth, setDepth] = useState(0) // 지도 확대 기록 개수 (0이면 "← 이전" 숨김)
+  const [backKey, setBackKey] = useState(0)
+  const nearById = useRef<Record<string, string[]>>({})
   const [nearKeys, setNearKeys] = useState<string[]>([]) // 붙어 있는 여러 장소를 한 번에 눌렀을 때 함께 보여줄 장소들
   const [selectedMemory, setSelectedMemory] = useState('')
 
@@ -274,16 +277,46 @@ export default function MemoryMap({
 
       <div className="mm-grid">
         <div>
-          <button type="button" className="btn secondary sm" style={{ marginBottom: 10 }} onClick={() => { setSelectedKey(''); setNearKeys([]); setSelectedMemory(''); setResetKey((k) => k + 1) }}>
-            ← 전체 지도로
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            {depth > 0 && (
+              <button
+                type="button"
+                className="btn secondary sm"
+                onClick={() => setBackKey((k) => k + 1)}
+              >
+                ← 이전
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn secondary sm"
+              onClick={() => {
+                setDepth(0)
+                setSelectedKey('')
+                setNearKeys([])
+                setSelectedMemory('')
+                setResetKey((k) => k + 1)
+              }}
+            >
+              ← 전체 지도로
+            </button>
+          </div>
           <div className="mm-mapbox">
             <PhotoMap
               pins={mapPins}
               selectedPinId={selectedKey}
+              zoomOnSelect
               onPinClick={(p, near) => {
+                nearById.current[p.id] = near.length > 1 ? near.map((n) => n.id) : []
                 setSelectedKey(p.id)
-                setNearKeys(near.length > 1 ? near.map((n) => n.id) : [])
+                setNearKeys(nearById.current[p.id])
+                setSelectedMemory('')
+              }}
+              backKey={backKey}
+              onHistoryChange={setDepth}
+              onRestoreSelection={(id) => {
+                setSelectedKey(id)
+                setNearKeys(id ? nearById.current[id] ?? [] : [])
                 setSelectedMemory('')
               }}
               height="540px"
@@ -374,9 +407,6 @@ export default function MemoryMap({
                 >
                   사진 자세히 보기
                 </Link>
-                <p className="mm-soon" style={{ marginTop: 14 }}>
-                  연결된 약속 보기 (약속 기능 연결 후 사용할 수 있어요)
-                </p>
               </section>
 
               {others.length > 0 && (
@@ -476,11 +506,17 @@ export default function MemoryMap({
 export function MemoryMapPreview({
   groupId,
   height = '320px',
+  withList = false,
 }: {
   groupId: string
   height?: string
+  /** true 면 지도 옆에 다녀온 장소 목록을 붙여 보여 준다 (PC 추억 화면용) */
+  withList?: boolean
 }) {
-  const router = useRouter()
+  const [selectedId, setSelectedId] = useState('')
+  const [depth, setDepth] = useState(0) // 지도 확대 기록 개수
+  const [backKey, setBackKey] = useState(0)
+  const [resetKey, setResetKey] = useState(0)
   const [photos, setPhotos] = useState<Photo[] | null>(null)
   const [error, setError] = useState('')
 
@@ -525,19 +561,81 @@ export function MemoryMapPreview({
         <span>사진을 올릴 때 장소를 정하면 여기 지도에 모여요.</span>
       </div>
     )
+  const selectedPlace = places.find((pl) => pl.key === selectedId) ?? null
+  const bigMapHref = (key: string) => {
+    const batch = places.find((pl) => pl.key === key)?.memories[0]?.key
+    return `/groups/${groupId}/map?view=memory${batch ? `&batch=${encodeURIComponent(batch)}` : ''}`
+  }
+  const choose = (key: string) => {
+    if (key === selectedId) return
+    setSelectedId(key)
+  }
+  const goBack = () => setBackKey((k) => k + 1)
+  const showAll = () => {
+    setDepth(0)
+    setSelectedId('')
+    setResetKey((k) => k + 1)
+  }
   return (
-    <div className="mm-mapbox">
-      <PhotoMap
-        pins={pins}
-        height={height}
-        onPinClick={(pin) => {
-          const place = places.find((pl) => pl.key === pin.id)
-          const batch = place?.memories[0]?.key
-          router.push(
-            `/groups/${groupId}/map?view=memory${batch ? `&batch=${encodeURIComponent(batch)}` : ''}`,
-          )
-        }}
-      />
+    <div
+      className={withList ? 'mm-mapbox mm-split' : 'mm-mapbox'}
+      style={{ ['--mm-h' as string]: height }}
+    >
+      <div className="mm-mapcol">
+        <PhotoMap
+          pins={pins}
+          height={height}
+          koreaOnly
+          zoomOnSelect
+          selectedPinId={selectedId || undefined}
+          resetKey={resetKey}
+          onPinClick={(pin) => choose(String(pin.id))}
+          backKey={backKey}
+          onHistoryChange={setDepth}
+          onRestoreSelection={(id) => setSelectedId(id)}
+        />
+        {(depth > 0 || selectedPlace) && (
+          <div className="mm-zoombar">
+            {depth > 0 && <button type="button" onClick={goBack}>← 이전</button>}
+            <button type="button" onClick={showAll}>전체</button>
+            {selectedPlace && (
+              <Link href={bigMapHref(selectedPlace.key)}>이 장소 추억 보기 →</Link>
+            )}
+          </div>
+        )}
+      </div>
+      {withList && (
+        <aside className="mm-plist" aria-label="다녀온 곳 목록">
+          <h3>
+            다녀온 곳 <span>{places.length}곳</span>
+          </h3>
+          <ul>
+            {pins.map((pin) => {
+              const place = places.find((pl) => pl.key === pin.id)
+              return (
+                <li key={pin.id}>
+                  <button
+                    type="button"
+                    className={pin.id === selectedId ? 'on' : undefined}
+                    onClick={() => choose(String(pin.id))}
+                  >
+                    <span
+                      className="mm-plist-thumb"
+                      style={pin.thumb ? { backgroundImage: `url("${pin.thumb}")` } : undefined}
+                    />
+                    <span className="mm-plist-text">
+                      <strong>{pin.name}</strong>
+                      <small>
+                        {regionOf(place?.address ?? null)} · 사진 {pin.count}장
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+      )}
     </div>
   )
 }

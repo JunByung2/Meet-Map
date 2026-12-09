@@ -585,3 +585,10 @@
     font-size: 14px;
   }
 }
+
+/* 모바일 그룹 목록: 상단의 중복 소개 문구만 숨긴다. PC는 유지. */
+@media (max-width: 650px) {
+  .gp-head {
+    display: none;
+  }
+}

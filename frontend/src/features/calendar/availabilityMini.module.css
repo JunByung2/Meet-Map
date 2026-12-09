@@ -400,3 +400,25 @@
     padding: 6px 8px;
   }
 }
+
+/* 약속 페이지 내부의 모바일 달력: 고정 높이 안에서도 4~6주를 모두 표시. */
+@media (max-width: 650px) {
+  .boardBox { flex: 1 1 auto; min-height: 0; gap: 5px; }
+  .boardHead { flex: none; padding: 0 0 5px; }
+  .boardBox .nav { gap: 3px; }
+  .boardBox .nav button { width: 28px; height: 28px; font-size: 18px; }
+  .boardBox .monthLabel { font-size: 14px; }
+  .todayButton { padding: 4px 8px; font-size: 11px; }
+  .boardBox .open { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .boardBox .grid { flex: 1 1 auto; min-height: 0; }
+  .boardBox .dow { font-size: 10px; }
+  .boardBox .cell {
+    min-height: 0;
+    gap: 1px;
+    padding: 4px 3px 3px;
+    font-size: 12px;
+  }
+  .availabilityCount { font-size: 9px; line-height: 1.1; }
+  .boardBox .dot { right: 3px; bottom: 3px; width: 4px; height: 4px; }
+  .boardBox .legend { flex: none; margin: 0; gap: 3px 7px; font-size: 10px; }
+}

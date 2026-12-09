@@ -402,3 +402,500 @@
     margin: -14px -14px 12px;
   }
 }
+
+/* =============================================================
+   새 교통 경로 화면: 약속 장소 화면과 같은 좌측 패널 + 우측 카카오 지도.
+   검색/경로 조회/필터/세부 안내 동작은 TransitPage.tsx의 기존 로직 사용.
+   ============================================================= */
+.page {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  color: var(--brown);
+}
+.page .layout {
+  display: grid;
+  grid-template-columns: clamp(330px, 26vw, 390px) minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  height: clamp(540px, calc(100dvh - 174px), 980px);
+  min-width: 0;
+  gap: 0;
+  overflow: hidden;
+  border: 2px solid var(--brown);
+  border-radius: 9px;
+  background: #f5eade;
+  box-shadow: 0 4px 14px rgba(70, 48, 43, .06);
+}
+.page .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 2px solid var(--brown);
+  border-radius: 0;
+  background: #f5eade;
+  box-shadow: none;
+}
+.panelTop {
+  flex: none;
+  padding: 25px 19px 7px;
+}
+.kicker {
+  margin: 0 0 4px;
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .18em;
+  line-height: 1.3;
+}
+/* 모바일에서는 약속 장소 시트처럼 제목과 전환 링크를 한 줄에 배치한다. */
+.panelTitleRow { display: block; }
+.mobileTabLink { display: none; }
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.panelIntro {
+  margin: 9px 0 0;
+  color: #746057;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.viewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 7px;
+}
+.viewTabCurrent,
+.viewTabLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 1px solid var(--brown);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.viewTabCurrent { background: var(--brown); color: #fff7ef; }
+.viewTabLink { background: transparent; color: var(--brown); }
+.viewTabLink:hover { background: #e7d8c7; color: var(--brown); text-decoration: none; }
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 19px 22px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 15px 0 8px;
+}
+.sectionHeading strong { font-size: 13px; }
+.sectionHeading span { font-size: 10px; color: #8d7b72; }
+.placeForm { margin: 0 0 9px; }
+.page .label {
+  display: block;
+  margin: 9px 0 5px;
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
+}
+.page .row { display: flex; align-items: center; gap: 7px; }
+.page .input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 45px;
+  padding: 9px 11px;
+  border: 1.5px solid var(--brown);
+  border-radius: 6px;
+  outline-offset: 2px;
+  background: #fffaf3;
+  color: var(--brown);
+  font-size: 13px;
+}
+.page .input::placeholder { color: #9b8b83; }
+.page .input:focus { outline: 2px solid #a8c8c8; }
+.page .button {
+  flex: none;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--brown);
+  border-radius: 6px;
+  background: var(--brown);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.page .button:hover:not(:disabled) { background: #62453b; }
+.page .button:disabled { cursor: not-allowed; opacity: .48; }
+.page .secondary {
+  background: #fffaf3;
+  color: var(--brown);
+}
+.page .secondary:hover:not(:disabled) { background: #e9dbcc; }
+.page .wide { width: 100%; margin-top: 9px; }
+.page .selectedPlace {
+  min-height: 18px;
+  margin: 5px 0 0;
+  color: #5b857a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.page .searchRoutes { margin-top: 15px; }
+.page .hint { margin: 5px 0; color: #746057; font-size: 11px; line-height: 1.5; }
+.page .results {
+  max-height: 165px;
+  margin: 11px 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid #d7c9b7;
+  border-radius: 7px;
+  background: #fffaf3;
+}
+.page .searchItem {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 9px;
+  border: 1px solid #dfd3c5;
+  border-radius: 6px;
+  background: #fffaf3;
+  text-align: left;
+  cursor: pointer;
+}
+.page .searchItem:hover { background: #e7d8c7; }
+.page .filters { display: flex; gap: 6px; margin: 9px 0; }
+.page .filters select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 5px;
+  border: 1px solid #b5a294;
+  border-radius: 5px;
+  background: #fffaf3;
+  color: var(--brown);
+  font-size: 11px;
+}
+.page .routeList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: none;
+  margin-top: 10px;
+  overflow: visible;
+}
+.page .routeCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid #d9d0c6;
+  border-radius: 6px;
+  background: #fffaf3;
+  color: var(--brown);
+  text-align: left;
+  cursor: pointer;
+}
+.page .routeCard:hover { background: #f4eee4; }
+.page .routeCard.active {
+  border: 2px solid var(--brown);
+  background: #a9c8c8;
+}
+.routePin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  background: #3b82c4;
+  color: #fff;
+  transform: rotate(-45deg);
+}
+.routePin > span { transform: rotate(45deg); font-size: 11px; font-weight: 800; }
+.routeCardText { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.routeCardText strong { font-size: 16px; font-weight: 800; }
+.routeCardText small { color: #715f58; font-size: 11px; line-height: 1.45; }
+.routeDetails {
+  margin: 13px 0 0;
+  padding: 10px 11px;
+  border: 1px solid #d9d0c6;
+  border-radius: 6px;
+  background: #fffaf3;
+}
+.routeDetails > summary {
+  color: var(--brown);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.routeDetails > p { margin: 8px 0; }
+.page .steps { list-style: none; margin: 15px 0 0; padding: 0; }
+.page .step { margin: 0 0 12px 5px; padding: 0 0 12px 14px; border-left: 3px solid #aec6c1; }
+.page .step h3 { margin: 7px 0; font-size: 14px; }
+.page .step p { margin: 5px 0; font-size: 12px; line-height: 1.5; }
+.page .badge { padding: 4px 7px; border-radius: 4px; background: #a8c8c8; color: var(--brown); font-size: 10px; font-weight: 750; }
+.page .transfer { padding: 4px 7px; font-size: 10px; }
+.page .error { margin-top: 8px; padding: 10px; border-radius: 6px; font-size: 12px; }
+
+.page .mapArea {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #dbd4c5;
+}
+.page .mapArea .mapBox {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #dbd4c5;
+}
+.page .mapArea .canvas { width: 100%; height: 100%; min-height: 0; }
+.mapLegend {
+  position: absolute;
+  bottom: 7px;
+  left: 10px;
+  right: 10px;
+  max-width: 100%;
+  margin: 0;
+  color: #614d43;
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #fff;
+}
+.mapNoPath {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #c8b9a9;
+  border-radius: 5px;
+  background: #fff9f0;
+  font-size: 12px;
+}
+.mapSummary {
+  position: absolute;
+  z-index: 3;
+  bottom: 32px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(640px, calc(100% - 36px));
+  min-height: 102px;
+  padding: 16px 19px;
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: #fff9f0;
+  box-shadow: 0 8px 25px rgba(45, 33, 27, .15);
+  transform: translateX(-50%);
+}
+.mapSummaryText { min-width: 0; }
+.mapSummaryBadge { display: inline-block; margin-bottom: 5px; padding: 4px 8px; border-radius: 4px; background: #a8c8c8; color: var(--brown); font-size: 11px; font-weight: 850; }
+.mapSummaryText h2 { margin: 0 0 5px; font-size: 22px; font-weight: 750; line-height: 1.2; }
+.mapSummaryText p { margin: 0 0 3px; color: #735f55; font-size: 12px; }
+.mapSummaryAction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--brown);
+  color: #fff7ed;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mapSummaryAction:hover { background: #62453b; }
+
+@media (max-width: 1050px) and (min-width: 651px) {
+  .page .layout { grid-template-columns: 315px minmax(0, 1fr); }
+  .panelTop { padding: 17px 14px 6px; }
+  .panelBody { padding: 0 14px 16px; }
+  .mapSummary { padding: 12px; gap: 10px; }
+  .mapSummaryText h2 { font-size: 18px; }
+  .mapSummaryAction { padding: 0 10px; font-size: 12px; }
+}
+@media (max-width: 650px) {
+  .page .layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .page .panel {
+    border-right: 0;
+    border-bottom: 2px solid var(--brown);
+    overflow: visible;
+  }
+  .panelTop { padding: 16px 14px 0; }
+  .panelBody { padding: 0 14px 16px; overflow: visible; }
+  .page .mapArea { min-height: 390px; height: 390px; }
+  .mapSummary { bottom: 38px; gap: 9px; padding: 10px; min-height: 86px; }
+  .mapSummaryText h2 { font-size: 18px; }
+  .mapSummaryText p { font-size: 10px; }
+  .mapSummaryAction { min-height: 38px; padding: 0 9px; font-size: 11px; }
+  .viewTabs { display: none; } /* 작은 화면은 MapHub의 위쪽 탭을 사용 */
+  .mapLegend { font-size: 9px; }
+}
+
+/* =============================================================
+   모바일 지도: 지도를 위, 검색 패널을 아래에 두어 읽기 쉽게 나눈다.
+   650px 이하에서만 적용, PC 지도/경로 조회 로직은 변경하지 않는다.
+   ============================================================= */
+@media (max-width: 650px) {
+  .page .layout {
+    position: relative;
+    display: grid;
+    /* 기존 데스크톱의 2열 규칙이 남으면 패널과 지도가 좌우로 붙는다. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 54%) minmax(0, 46%);
+    grid-template-areas: "transit-map" "transit-panel";
+    height: calc(100dvh - 154px);
+    min-height: 560px;
+    overflow: hidden;
+    border: 2px solid var(--brown);
+    border-radius: 9px;
+    background: #e0daca;
+  }
+  .page .mapArea {
+    grid-area: transit-map;
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: #ded8c9;
+  }
+  .page .mapArea .mapBox,
+  .page .mapArea .canvas {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .page .panel {
+    grid-area: transit-panel;
+    position: relative;
+    z-index: 5;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    border: 0;
+    border-top: 2px solid var(--brown);
+    border-radius: 0;
+    background: #f5eade;
+    box-shadow: none;
+  }
+  .panelTop {
+    flex: none;
+    padding: 12px 14px 6px;
+    border-bottom: 1px solid rgba(70, 48, 43, .12);
+  }
+  .kicker,
+  .panelIntro,
+  .searchSectionHeading { display: none; }
+  .panelTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panelTitle { font-size: clamp(20px, 5.3vw, 24px); line-height: 1.14; }
+  .mobileTabLink {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 31px;
+    padding: 5px 9px;
+    border: 1px solid var(--brown);
+    border-radius: 18px;
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .mobileTabLink:hover { background: #e7d8c7; color: var(--brown); }
+  .viewTabs { display: none; }
+  .panelBody {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 14px 12px;
+  }
+  .page .label { margin: 8px 0 5px; font-size: 12px; }
+  .page .row { gap: 7px; }
+  .page .input { min-height: 42px; font-size: 16px; }
+  .page .button { min-height: 42px; padding: 8px 12px; font-size: 13px; }
+  .placeForm { margin: 0 0 2px; }
+  .page .selectedPlace { min-height: 0; margin: 3px 0 0; font-size: 11px; }
+  .page .wide { margin-top: 8px; }
+  .page .searchRoutes { margin-top: 10px; }
+  .page .sectionHeading { margin: 12px 0 8px; }
+  .page .routeList { max-height: none; overflow: visible; }
+  .page .routeCard { min-height: 72px; padding: 10px; }
+  .page .filters { flex-wrap: wrap; }
+  .mapLegend { display: none; } /* 긴 지도 범례 대신 경로 상세 안내를 유지 */
+  .mapNoPath { top: 8px; left: 8px; right: 8px; font-size: 11px; }
+  .mapSummary {
+    z-index: 3;
+    top: 10px;
+    bottom: auto;
+    left: 50%;
+    width: calc(100% - 20px);
+    min-height: 0;
+    padding: 9px 10px;
+    gap: 8px;
+    border-radius: 8px;
+  }
+  .mapSummaryText h2 { font-size: 16px; }
+  .mapSummaryBadge { font-size: 10px; padding: 2px 6px; }
+  .mapSummaryText p { font-size: 10px; line-height: 1.35; }
+  .mapSummaryAction { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .page .layout { height: calc(100dvh - 146px); min-height: 530px; }
+  .panelTop { padding: 10px 10px 6px; }
+  .panelBody { padding: 5px 10px 10px; }
+  .page .input { padding: 8px 9px; }
+  .page .button { padding: 8px 10px; }
+}

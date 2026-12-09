@@ -223,10 +223,21 @@ export default function MeetingPlacesMap({
       )
   }, [items, hidden, range])
 
+  // 데스크톱에서도 모바일과 같은 검색을 제공한다. 검색어가 비어 있으면 기존 목록/마커가 그대로 표시된다.
+  const shownItems = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    if (!term) return visible
+    return visible.filter((it) =>
+      `${it.meeting.title} ${it.meeting.location} ${it.meeting.place_address ?? ''} ${it.group.name}`
+        .toLowerCase()
+        .includes(term),
+    )
+  }, [visible, q])
+
   // places 가 새로 만들어질 때마다 지도가 다시 맞춰지므로, 바뀔 때만 만든다
   const places: MapPlace[] = useMemo(
     () =>
-      visible
+      shownItems
         .filter((it) => it.lat !== null && it.lng !== null)
         .map((it) => ({
           id: `meeting-${it.meeting.id}`,
@@ -235,22 +246,14 @@ export default function MeetingPlacesMap({
           longitude: it.lng as number,
           color: it.color,
         })),
-    [visible],
+    [shownItems],
   )
 
   // 휴대폰 화면: 검색창 글자로 약속 제목 · 장소 · 그룹 이름을 걸러 낸다
-  const mobileItems = useMemo(() => {
-    const t = q.trim().toLowerCase()
-    return visible
-      .filter((it) => it.lat !== null && it.lng !== null)
-      .filter(
-        (it) =>
-          !t ||
-          `${it.meeting.title} ${it.meeting.location} ${it.group.name}`
-            .toLowerCase()
-            .includes(t),
-      )
-  }, [visible, q])
+  const mobileItems = useMemo(
+    () => shownItems.filter((it) => it.lat !== null && it.lng !== null),
+    [shownItems],
+  )
   const activeMobile =
     mobileItems.find((it) => `meeting-${it.meeting.id}` === selectedId) ??
     mobileItems[0]
@@ -261,18 +264,20 @@ export default function MeetingPlacesMap({
   // 지도에서 마커를 누르면 아래 카드 줄도 그 카드로 넘겨 준다
   useEffect(() => {
     if (!isMobile || !activeMobileId) return
-    cardsRef.current
-      ?.querySelector<HTMLElement>(`[data-card="${activeMobileId}"]`)
-      ?.scrollIntoView({
-        block: 'nearest',
-        inline: 'center',
+    const list = cardsRef.current
+    const selected = list?.querySelector<HTMLElement>(`[data-card="${activeMobileId}"]`)
+    if (list && selected) {
+      // 세로 카드 목록만 스크롤해 지도/페이지가 갑자기 이동하지 않도록 한다.
+      list.scrollTo({
+        top: Math.max(0, selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2),
         behavior: 'smooth',
       })
+    }
   }, [isMobile, activeMobileId])
 
-  const pages = pageCount(visible.length, LIST_SIZE)
+  const pages = pageCount(shownItems.length, LIST_SIZE)
   const safePage = Math.min(page, pages)
-  const pageItems = visible.slice(
+  const pageItems = shownItems.slice(
     (safePage - 1) * LIST_SIZE,
     safePage * LIST_SIZE,
   )
@@ -280,9 +285,14 @@ export default function MeetingPlacesMap({
   // 지도에서 마커를 누르면 그 약속이 있는 페이지로 목록을 넘긴다
   function pickOnMap(id: string) {
     setSelectedId(id)
-    const idx = visible.findIndex((it) => `meeting-${it.meeting.id}` === id)
+    const idx = shownItems.findIndex((it) => `meeting-${it.meeting.id}` === id)
     if (idx >= 0) setPage(Math.floor(idx / LIST_SIZE) + 1)
   }
+
+  const selectedDesktop =
+    shownItems.find(
+      (it) => `meeting-${it.meeting.id}` === selectedId && it.lat !== null && it.lng !== null,
+    ) ?? shownItems.find((it) => it.lat !== null && it.lng !== null)
 
   function toggleGroup(id: number) {
     setHidden((cur) => {
@@ -414,103 +424,148 @@ export default function MeetingPlacesMap({
   }
 
   return (
-    <section className={styles.wrap}>
-      <div className={styles.toolbar}>
-        <div className={styles.legend} role="group" aria-label="그룹별 색">
-          {legend.map(({ group, color, count }) => {
-            const off = hidden.has(group.id)
+    <section className={`${styles.desktopLayout} meeting-spot-desktop`}>
+      <aside className={styles.desktopPanel} aria-label="약속 장소 목록">
+        <div className={styles.desktopPanelTop}>
+          <p className={styles.kicker}>MEETING SPOT</p>
+          <h1 className={styles.desktopTitle}>어디서 만날까요?</h1>
+          <p className={styles.desktopIntro}>우리 그룹의 약속 장소를 지도에서 확인해요.</p>
+
+          <div className={styles.viewTabs} role="group" aria-label="지도 보기 선택">
+            <span className={styles.viewTabCurrent} aria-current="page">약속 장소</span>
+            {transitHref && <Link className={styles.viewTabLink} href={transitHref}>교통 경로</Link>}
+          </div>
+
+          <div className={styles.desktopLegend} role="group" aria-label="그룹별 약속 표시">
+            {legend.map(({ group, color, count }) => {
+              const off = hidden.has(group.id)
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  className={`${styles.chip} ${off ? styles.chipOff : ''}`}
+                  aria-pressed={!off}
+                  title={`${group.name} 약속 ${count}개 ${off ? '표시' : '숨김'}`}
+                  onClick={() => toggleGroup(group.id)}
+                >
+                  <i className={styles.dot} style={{ background: color }} />
+                  {group.name}
+                  <span className={styles.count}>{count}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <label className={styles.desktopSearch}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setPage(1) }}
+              placeholder="약속, 장소, 지역을 검색하세요"
+              aria-label="약속 장소 검색"
+            />
+          </label>
+
+          <div className={styles.desktopListHeading}>
+            <strong>우리 그룹의 약속 장소</strong>
+            <span>날짜순 · {shownItems.length}곳</span>
+          </div>
+          <div className={styles.desktopSegment} role="group" aria-label="기간">
+            <button
+              type="button"
+              className={range === 'upcoming' ? styles.desktopSegmentOn : ''}
+              aria-pressed={range === 'upcoming'}
+              onClick={() => { setRange('upcoming'); setPage(1); setSelectedId('') }}
+            >
+              다가오는 약속
+            </button>
+            <button
+              type="button"
+              className={range === 'all' ? styles.desktopSegmentOn : ''}
+              aria-pressed={range === 'all'}
+              onClick={() => { setRange('all'); setPage(1); setSelectedId('') }}
+            >
+              전체
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.desktopCards}>
+          {pageItems.map((it, i) => {
+            const id = `meeting-${it.meeting.id}`
+            const canShow = it.lat !== null && it.lng !== null
+            const isActive = selectedDesktop && `meeting-${selectedDesktop.meeting.id}` === id
             return (
-              <button
-                key={group.id}
-                type="button"
-                className={`${styles.chip} ${off ? styles.chipOff : ''}`}
-                aria-pressed={!off}
-                onClick={() => toggleGroup(group.id)}
-              >
-                <i className={styles.dot} style={{ background: color }} />
-                {group.name}
-                <span className={styles.count}>{count}</span>
-              </button>
+              <div key={`${it.group.id}-${it.meeting.id}`} className={`${styles.desktopCard} ${isActive ? styles.desktopCardActive : ''}`}>
+                <button
+                  type="button"
+                  className={styles.desktopCardButton}
+                  disabled={!canShow}
+                  onClick={() => pickOnMap(id)}
+                  aria-pressed={Boolean(isActive)}
+                  aria-label={`${it.meeting.location}, ${it.meeting.title} 지도에서 보기`}
+                >
+                  <span className={styles.desktopPin} style={{ background: it.color }}>
+                    <span>{(safePage - 1) * LIST_SIZE + i + 1}</span>
+                  </span>
+                  <span className={styles.desktopCardInfo}>
+                    <strong>{it.meeting.location || it.meeting.title}</strong>
+                    <small>{it.meeting.title} · {it.group.name}</small>
+                    <small>{whenText(it.meeting.meeting_time)}</small>
+                    {!canShow && <small>위치를 찾지 못했어요</small>}
+                  </span>
+                  <span className={styles.desktopDDay}>{dLabel(it.meeting.meeting_time)}</span>
+                </button>
+                <Link className={styles.desktopCardLink} href={`/groups/${it.group.id}/meetings`}>
+                  약속 보기 <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
             )
           })}
+          {shownItems.length === 0 && (
+            <p className={styles.desktopEmpty} role="status">
+              {q.trim() ? '검색과 일치하는 약속 장소가 없어요.' : '현재 조건에 맞는 약속 장소가 없어요.'}
+            </p>
+          )}
         </div>
-        <div className={styles.seg} role="group" aria-label="기간">
-          <button
-            type="button"
-            className={range === 'upcoming' ? styles.segOn : ''}
-            onClick={() => {
-              setRange('upcoming')
-              setPage(1)
-            }}
-          >
-            다가오는 약속
-          </button>
-          <button
-            type="button"
-            className={range === 'all' ? styles.segOn : ''}
-            onClick={() => {
-              setRange('all')
-              setPage(1)
-            }}
-          >
-            전체
-          </button>
+        <div className={styles.desktopPanelBottom}>
+          <Pager page={safePage} pages={pages} onChange={setPage} />
         </div>
+      </aside>
+
+      <div className={styles.desktopMapArea}>
+        {places.length > 0 ? (
+          <div className={styles.desktopMapSurface}>
+            <BaseKakaoMap
+              places={places}
+              selectedPlaceId={selectedId}
+              onPlaceClick={(p) => pickOnMap(p.id)}
+              height="100%"
+            />
+          </div>
+        ) : (
+          <div className={styles.desktopMapEmpty}>
+            {shownItems.length === 0 ? '이 조건에 맞는 약속이 없어요.' : '지도에 표시할 수 있는 장소가 없어요.'}
+          </div>
+        )}
+
+        {selectedDesktop && (
+          <div className={styles.desktopSelectedCard} aria-live="polite">
+            <div className={styles.desktopSelectedText}>
+              <span className={styles.desktopSelectedBadge}>{dLabel(selectedDesktop.meeting.meeting_time)}</span>
+              <h2>{selectedDesktop.meeting.location || selectedDesktop.meeting.title}</h2>
+              <p><Ico n="pin" /> {selectedDesktop.group.name} · {whenText(selectedDesktop.meeting.meeting_time)}</p>
+            </div>
+            <Link className={styles.desktopSelectedAction} href={`/groups/${selectedDesktop.group.id}/meetings`}>
+              여기서 만나요
+            </Link>
+          </div>
+        )}
       </div>
-
-      {places.length > 0 ? (
-        <BaseKakaoMap
-          places={places}
-          selectedPlaceId={selectedId}
-          onPlaceClick={(p) => pickOnMap(p.id)}
-          height="440px"
-        />
-      ) : (
-        <p className={styles.empty}>
-          {visible.length === 0
-            ? '이 조건에 맞는 약속이 없어요.'
-            : '지도에 찍을 수 있는 약속이 없어요.'}
-        </p>
-      )}
-
-      <ul className={styles.list}>
-        {pageItems.map((it) => {
-          const id = `meeting-${it.meeting.id}`
-          const canShow = it.lat !== null && it.lng !== null
-          return (
-            <li
-              key={it.meeting.id}
-              className={`${styles.row} ${selectedId === id ? styles.rowOn : ''}`}
-            >
-              <button
-                type="button"
-                className={styles.rowMain}
-                disabled={!canShow}
-                onClick={() => setSelectedId(id)}
-              >
-                <i className={styles.dot} style={{ background: it.color }} />
-                <span className={styles.rowText}>
-                  <strong>{it.meeting.title}</strong>
-                  <span className="muted">
-                    {it.group.name} · {whenText(it.meeting.meeting_time)}
-                  </span>
-                  <span className="muted">
-                    <Ico n="pin" /> {it.meeting.location}
-                    {!canShow && ' (위치를 찾지 못했어요)'}
-                  </span>
-                </span>
-              </button>
-              <Link
-                href={`/groups/${it.group.id}/meetings`}
-                className={styles.rowLink}
-              >
-                약속 보기 →
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-      <Pager page={safePage} pages={pages} onChange={setPage} />
     </section>
   )
 }

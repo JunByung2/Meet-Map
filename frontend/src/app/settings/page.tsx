@@ -418,6 +418,9 @@ export default function SettingsPage() {
           flex: 1;
           min-width: 0;
         }
+        .current-nickname { margin-bottom: 20px; }
+        .nickname-field { margin-bottom: 16px; }
+        .email-field { margin-bottom: 20px; }
         .input-wrap {
           position: relative;
         }
@@ -481,15 +484,113 @@ export default function SettingsPage() {
           cursor: pointer;
         }
         @media (max-width: 760px) {
+          /* 모바일: 상단 메뉴는 한 줄로 줄이고, 선택한 설정 카드만 남은 공간에 배치 */
           .settings-layout {
-            grid-template-columns: 1fr;
+            height: 100%;
+            min-height: 0;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            grid-template-columns: none;
+            gap: 10px;
+          }
+          .settings-nav-card {
+            flex: none;
+            padding: 12px;
+            border-radius: 9px;
+          }
+          .nav-eyebrow { display: none; }
+          .nav-title {
+            padding: 0 2px;
+            margin: 0 0 8px;
+            font-size: 20px;
+            line-height: 1.2;
+          }
+          .nav-list {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 5px;
+          }
+          .nav-btn {
+            min-width: 0;
+            min-height: 41px;
+            justify-content: center;
+            padding: 8px 2px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.25;
+            text-align: center;
+            word-break: keep-all;
+          }
+          .nav-btn.active { border-color: var(--brown); }
+          .nav-btn:last-child { border-bottom: 1px solid var(--line); }
+          .nav-chevron { display: none; }
+
+          .settings-main-card {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+          }
+          .panel-header { flex: none; padding: 10px 15px; }
+          .panel-eyebrow { display: none; }
+          .panel-title { font-size: 17px; }
+          .panel-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 14px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
           }
           .profile-row {
-            flex-direction: column;
-            align-items: stretch;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 12px;
           }
-          .settings-main-card {
-            min-height: auto;
+          .avatar-col { gap: 7px; }
+          .avatar-circle { width: 66px; height: 66px; font-size: 25px; }
+          .photo-btn { height: 28px; padding: 0 7px; font-size: 11px; }
+          .current-nickname { margin-bottom: 9px; }
+          .nickname-field,
+          .email-field { margin-bottom: 10px; }
+          .brown-input { height: 39px; padding: 0 9px; font-size: 13px; }
+          .char-count { right: 8px; bottom: 10px; }
+          .brown-btn { height: 37px; padding: 0 13px; font-size: 12px; }
+          .panel-footer { margin-top: auto; padding-top: 10px; }
+        }
+        @media (max-width: 350px) {
+          .settings-nav-card { padding: 9px; }
+          .nav-btn { font-size: 11px; }
+          .panel-body { padding: 10px; }
+          .profile-row { gap: 8px; }
+          .avatar-circle { width: 57px; height: 57px; font-size: 22px; }
+        }
+      `}</style>
+
+      <style jsx global>{`
+        /* 설정 화면에만 적용: 하단 메뉴 위에 맞춰 전체 페이지 스크롤 제거 */
+        @media (max-width: 760px) {
+          .app-shell[data-layout="page"]:has(.settings-layout) {
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
+          }
+          .app-shell[data-layout="page"]:has(.settings-layout) > .shell-body {
+            height: calc(100dvh - 60px);
+            min-height: 0;
+            overflow: hidden;
+          }
+          .app-shell[data-layout="page"]:has(.settings-layout) .content {
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            padding: 12px 12px calc(83px + env(safe-area-inset-bottom, 0px));
           }
         }
       `}</style>
@@ -580,7 +681,7 @@ export default function SettingsPage() {
                       </div>
                     )}
 
-                    <div style={{ marginBottom: 20 }}>
+                    <div className="current-nickname">
                       <p
                         style={{
                           fontSize: 11,
@@ -612,7 +713,7 @@ export default function SettingsPage() {
                     </div>
 
                     <form onSubmit={onSave}>
-                      <div className="field" style={{ marginBottom: 16 }}>
+                      <div className="field nickname-field">
                         <label
                           htmlFor="nickname"
                           style={{ fontSize: 12, color: 'var(--brown)' }}
@@ -636,7 +737,7 @@ export default function SettingsPage() {
                       </div>
 
                       {me.email && (
-                        <div className="field" style={{ marginBottom: 20 }}>
+                        <div className="field email-field">
                           <label
                             htmlFor="email"
                             style={{ fontSize: 12, color: 'var(--brown)' }}

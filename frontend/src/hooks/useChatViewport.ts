@@ -10,11 +10,6 @@ export function useChatViewport(enabled: boolean) {
     if (!el || !enabled) return;
     const mq = window.matchMedia("(max-width: 650px)");
     const viewport = window.visualViewport;
-    // iOS Home Screen apps can report a visual viewport shorter than the screen.
-    // Use screen height only in portrait standalone mode, not in Safari tabs.
-    const iosStandalone = /iPhone|iPad|iPod/i.test(navigator.userAgent) &&
-      (window.matchMedia("(display-mode: standalone)").matches ||
-       (navigator as Navigator & { standalone?: boolean }).standalone === true);
     let frame = 0;
     const fit = () => {
       cancelAnimationFrame(frame);
@@ -27,17 +22,10 @@ export function useChatViewport(enabled: boolean) {
         const focused = document.activeElement;
         const editing = focused instanceof HTMLElement &&
           (focused.matches("input, textarea") || focused.isContentEditable);
-        const fullHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
-        const iosPortrait = iosStandalone && window.matchMedia("(orientation: portrait)").matches;
-        const idleHeight = iosPortrait ? Math.max(fullHeight, window.screen.height) : fullHeight;
-        const keyboard = editing && idleHeight - height > 120;
+        const keyboard = editing && window.innerHeight - height > 120;
         el.dataset.keyboard = keyboard ? "open" : "closed";
-        // The keyboard needs the *visual* viewport. Without it, the chat must
-        // fill the Home Screen app; otherwise the bottom nav floats above a gap.
-        el.style.setProperty("--chat-viewport-height",
-          keyboard ? `${height}px` : iosPortrait ? `${idleHeight}px` : "100dvh");
-        el.style.setProperty("--chat-viewport-top",
-          keyboard ? `${viewport?.offsetTop ?? 0}px` : "0px");
+        el.style.setProperty("--chat-viewport-height", `${height}px`);
+        el.style.setProperty("--chat-viewport-top", `${viewport?.offsetTop ?? 0}px`);
       });
     };
     fit();

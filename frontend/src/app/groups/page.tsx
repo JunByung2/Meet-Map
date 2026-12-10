@@ -31,7 +31,6 @@ export default function GroupsPage() {
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [meetings, setMeetings] = useState<CalMeeting[] | undefined>(undefined);
-
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
@@ -73,7 +72,7 @@ export default function GroupsPage() {
         }
       }
     } catch {
-
+      // sessionStorage를 사용할 수 없는 환경이면 넘어간다.
     }
 
     loadGroups();
@@ -81,7 +80,6 @@ export default function GroupsPage() {
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
     setError('');
     setCreating(true);
 
@@ -177,7 +175,6 @@ export default function GroupsPage() {
       <div
         className={`gp-board${groups.length > 0 && !loading ? '' : ' gp-solo'}`}
       >
-        {/* 1. 약속 달력 */}
         {groups.length > 0 && !loading && (
           <Panel
             title="우리 약속 달력"
@@ -201,7 +198,6 @@ export default function GroupsPage() {
           </Panel>
         )}
 
-        {/* 2. 그룹 목록 및 새 그룹 만들기 */}
         <div className="gp-side">
           <Panel title="함께하는 그룹" kicker="MY GROUPS" className="gp-groups">
             {loading ? (
@@ -209,7 +205,6 @@ export default function GroupsPage() {
             ) : groups.length === 0 ? (
               <div className="gp-empty">
                 <p className="card-title">아직 그룹이 없어요</p>
-
                 <p className="muted" style={{ marginTop: 6 }}>
                   아래의 새 그룹 만들기 버튼을 눌러 첫 그룹을 만들어 보세요.
                 </p>
@@ -218,46 +213,46 @@ export default function GroupsPage() {
               <div className="gp-list">
                 {groups.map((g, index) => (
                   <Link key={g.id} href={`/groups/${g.id}`} className="gp-row">
-<div className="gp-row-top">
-  <span className="gp-row-number">
-    {String(index + 1).padStart(2, '0')}
-  </span>
+                    <div className="gp-row-top">
+                      <span className="gp-row-number">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
 
-  <span className="gp-row-icon">
-    {g.icon || g.name.slice(0, 1)}
-  </span>
+                      <span className="gp-row-icon">
+                        {g.icon || g.name.slice(0, 1)}
+                      </span>
 
-  <div className="gp-row-copy">
-    <strong>{g.name}</strong>
+                      <div className="gp-row-copy">
+                        <strong>{g.name}</strong>
 
-    {g.description && (
-      <span className="gp-row-description">
-        {g.description}
-      </span>
-    )}
-  </div>
-</div>
+                        {g.description && (
+                          <span className="gp-row-description">
+                            {g.description}
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-<div className="gp-row-bottom">
+                    <div className="gp-row-bottom">
                       <span className="gp-role">
                         {g.role === 'owner' ? '방장' : '멤버'}
                       </span>
 
-<span className="gp-open">열기 →</span>
-</div>
+                      <span className="gp-open">열기 →</span>
+                    </div>
                   </Link>
                 ))}
               </div>
             )}
           </Panel>
 
-{/* PC에서는 기존 생성 폼을 항상 표시 */}
-<Panel
-  title="새 그룹 만들기"
-  kicker="NEW GROUP"
-  className="gp-new gp-new-desktop"
->
-  {renderCreateForm('desktop')}
+          {/* PC에서는 기존 생성 폼을 항상 표시 */}
+          <Panel
+            title="새 그룹 만들기"
+            kicker="NEW GROUP"
+            className="gp-new gp-new-desktop"
+          >
+            {renderCreateForm('desktop')}
           </Panel>
 
           {/* 모바일 전용 생성 버튼 */}
@@ -299,7 +294,6 @@ export default function GroupsPage() {
       {groups.length === 0 && !loading && (
         <div className="notice" style={{ marginTop: 20 }}>
           <strong>친구가 모이면, 첫 약속부터 시작해 보세요.</strong>
-
           <span className="muted">
             그룹 만들기 → 초대 링크 보내기 → 약속 만들기 → 사진 모으기
           </span>

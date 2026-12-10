@@ -534,10 +534,7 @@ p {
 /* ---------- 모바일: 메뉴를 아래 고정 탭바로, 위쪽 바는 간단하게 ---------- */
 @media (max-width: 960px) {
   .shell-header {
-    /* iPhone PWA: status bar occupies the safe area; keep buttons below it. */
-    height: calc(60px + env(safe-area-inset-top, 0px));
-    min-height: calc(60px + env(safe-area-inset-top, 0px));
-    padding-top: env(safe-area-inset-top, 0px);
+    height: 60px;
   }
   .brand {
     gap: 10px;
@@ -567,7 +564,7 @@ p {
   }
 
   .shell-body {
-    min-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px));
+    min-height: calc(100vh - 60px);
     grid-template-columns: minmax(
       0,
       1fr
@@ -1455,6 +1452,7 @@ h3,
 html[data-hold] [data-landing] {
   visibility: hidden;
 }
+
 /* PC 지도도 약속 페이지와 같은 콘텐츠 폭(1208px)으로 가운데 정렬한다.
    1280px 컨테이너 - 좌우 36px 여백 = 1208px. 모바일 화면은 변경하지 않는다. */
 @media (min-width: 961px) {
@@ -1508,20 +1506,5 @@ html[data-hold] [data-landing] {
 
   .shell-header .brand-dots {
     display: none;
-  }
-}
-
-/* iPhone PWA: 채팅 입력창을 누르면 키보드 공간에 하단 메뉴가 남지 않도록 한다.
-   기존 viewport 훅의 키보드 상태가 늦게 갱신되는 iOS에서도 즉시 숨긴다.
-   채팅 이외의 약속/지도/설정 화면의 하단 메뉴에는 영향을 주지 않는다. */
-@media (max-width: 650px) {
-  /* 입력 중에도 상단 모여락 헤더는 기존대로 남긴다. */
-  .app-shell[data-layout='chat'][data-keyboard='open'] > .shell-header {
-    display: grid;
-  }
-
-  .app-shell[data-layout='chat'][data-keyboard='open'] .sidebar,
-  .app-shell[data-layout='chat']:has(input:focus, textarea:focus, [contenteditable='true']:focus) .sidebar {
-    display: none !important;
   }
 }
